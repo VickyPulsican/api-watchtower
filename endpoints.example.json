@@ -1,0 +1,7 @@
+[
+  ["my-node", "evm",  "evm",   "https://evm.example.org"],
+  ["my-node", "rpc",  "comet", "https://rpc.example.org"],
+  ["my-node", "api",  "lcd",   "https://api.example.org"],
+  ["my-node", "wss",  "wss",   "wss://wss.example.org"],
+  ["my-node", "grpc", "grpc",  "https://grpc.example.org"]
+]

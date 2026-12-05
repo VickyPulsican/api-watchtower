@@ -1,0 +1,602 @@
+#!/usr/bin/env python3
+"""API Watchtower: daily downtime-budget monitor for GenesisL1 API nodes (stdlib only, Python 3.8+).
+
+Probes every public endpoint of the configured RPC nodes from the outside, keeps
+per-probe history in SQLite, and answers one question: how much of today's
+downtime budget is already used, per node and per endpoint?
+
+Budget model (mirrors the registry's daily 99% rule, UTC day):
+    daily budget per endpoint   = (1 - threshold) * 86400 s = 864 s (14:24)
+    monthly allowance per node  = (1 - threshold) * seconds in the UTC month
+                                  (October = 446:24). A node's month usage is the
+                                  sum over days of its worst endpoint that day.
+    Override the monthly figure with --month-budget-minutes N.
+
+Commands:
+    api_watchtower.py run --endpoints endpoints.json      # probe loop + Telegram alerts
+    api_watchtower.py report --endpoints endpoints.json   # today's table + month-to-date
+    api_watchtower.py report --history  # ... plus every day of the month so far
+    api_watchtower.py report --day 2026-10-05
+
+Telegram (optional, otherwise alerts print to stdout):
+    export GL1_TG_TOKEN=...   GL1_TG_CHAT=...
+"""
+import argparse
+import base64
+import json
+import os
+import socket
+import sqlite3
+import ssl
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+
+FAIL, OK, THROTTLED = 0, 1, 2
+LEVELS = (25, 50, 75, 90, 100)  # % of daily budget used that trigger an alert
+MONTH_LEVELS = (50, 75, 90, 100)  # % of the monthly allowance used that trigger an alert
+UA = "api-watchtower/1.0"
+RETENTION_DAYS = 130  # enough for a 3-month period plus margin
+PERIOD_LEVELS = (25, 50, 75, 90, 100)  # % of the period allowance that trigger an alert
+
+
+# ------------------------------------------------------------------ probes
+def http(method, url, body=None, headers=None, timeout=10):
+    h = {"User-Agent": UA}
+    h.update(headers or {})
+    req = urllib.request.Request(url, data=body, method=method, headers=h)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, r.read(3_000_000)
+    except urllib.error.HTTPError as e:
+        return e.code, e.read(2000)
+
+
+def wss_probe(url, timeout):
+    u = urllib.parse.urlparse(url)
+    port = u.port or (443 if u.scheme == "wss" else 80)
+    sock = socket.create_connection((u.hostname, port), timeout=timeout)
+    try:
+        if u.scheme == "wss":
+            sock = ssl.create_default_context().wrap_socket(sock, server_hostname=u.hostname)
+        key = base64.b64encode(os.urandom(16)).decode()
+        req = (f"GET / HTTP/1.1\r\nHost: {u.hostname}\r\nUpgrade: websocket\r\n"
+               f"Connection: Upgrade\r\nSec-WebSocket-Key: {key}\r\n"
+               f"Sec-WebSocket-Version: 13\r\nOrigin: https://{u.hostname}\r\n\r\n")
+        sock.sendall(req.encode())
+        line = sock.recv(256).split(b"\r\n")[0].decode("latin1")
+    finally:
+        sock.close()
+    if " 101 " in line + " ":
+        return OK, None, ""
+    return FAIL, None, f"ws handshake: {line[:60]}"
+
+
+def grpc_probe(url, args):
+    # gRPC needs HTTP/2; curl is the simplest stdlib-free way. Healthy = "2 415".
+    p = subprocess.run(
+        ["curl", "-sS", "--http2", "-m", str(args.timeout), "-o", "/dev/null",
+         "-w", "%{http_version} %{http_code}", "-X", "POST",
+         "-H", "content-type: application/grpc", url],
+        capture_output=True, text=True, timeout=args.timeout + 5)
+    if p.returncode != 0:
+        return FAIL, None, (p.stderr.strip() or f"curl rc={p.returncode}")[:120]
+    ver, code = (p.stdout.strip().split() + ["?", "?"])[:2]
+    if code == "429" or (code == "503" and args.exclude_503):
+        return THROTTLED, None, f"HTTP {code}"
+    if ver == "2" and code in ("200", "415"):
+        return OK, None, ""
+    return FAIL, None, f"http{ver} {code}"
+
+
+def _probe(kind, url, args):
+    if kind == "wss":
+        return wss_probe(url, args.timeout)
+    if kind == "grpc":
+        return grpc_probe(url, args)
+    if kind == "evm":
+        code, data = http("POST", url,
+                          b'{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":1}',
+                          {"Content-Type": "application/json"}, args.timeout)
+    elif kind == "comet":
+        code, data = http("GET", url + "/status", timeout=args.timeout)
+    else:  # lcd
+        code, data = http("GET", url + "/cosmos/base/node/v1beta1/status", timeout=args.timeout)
+    if code == 429 or (code == 503 and args.exclude_503):
+        return THROTTLED, None, f"HTTP {code}"
+    if code != 200:
+        return FAIL, None, f"HTTP {code}"
+    j = json.loads(data)
+    if kind == "evm":
+        h = int(j["result"], 16)
+    elif kind == "comet":
+        si = j["result"]["sync_info"]
+        if si.get("catching_up"):
+            return FAIL, None, "catching_up"
+        h = int(si["latest_block_height"])
+    else:
+        h = int(j["height"])
+    return OK, h, ""
+
+
+def _try(kind, url, args):
+    try:
+        return _probe(kind, url, args)
+    except Exception as e:  # timeout, DNS, TLS, reset, bad JSON ...
+        return FAIL, None, f"{type(e).__name__}: {e}"[:120]
+
+
+def probe(kind, url, args):
+    t = time.monotonic()
+    res, height, err = _try(kind, url, args)
+    # a single slow or lost answer is not downtime: look once more before counting a failure
+    for _ in range(args.retries if res == FAIL else 0):
+        time.sleep(args.retry_delay)
+        r2 = _try(kind, url, args)
+        if r2[0] != FAIL:
+            res, height, err = r2
+            break
+    return res, height, err, int((time.monotonic() - t) * 1000)
+
+
+CONTROL_HOSTS = (("1.1.1.1", 443), ("8.8.8.8", 443), ("9.9.9.9", 443))
+
+
+def _dns_works():
+    """True when the resolver answers (an NXDOMAIN also proves it works, a timeout does not)."""
+    for name in (f"{os.urandom(4).hex()}.example.com", "api.telegram.org"):
+        try:
+            socket.getaddrinfo(name, 443)
+            return True
+        except socket.gaierror as e:
+            if e.errno == socket.EAI_NONAME:
+                return True
+        except OSError:
+            pass
+    return False
+
+
+def monitor_problem(timeout=3):
+    """Empty string when this machine's own network and DNS work; otherwise what is broken.
+    If something is, failing probes say nothing about the nodes."""
+    def one(h):
+        try:
+            with socket.create_connection(h, timeout=timeout):
+                return True
+        except OSError:
+            return False
+    ex = ThreadPoolExecutor(max_workers=len(CONTROL_HOSTS) + 1)
+    try:
+        dns = ex.submit(_dns_works)
+        conn = [ex.submit(one, h) for h in CONTROL_HOSTS]
+        if not any(f.result() for f in conn):
+            return "no internet (control hosts unreachable)"
+        try:
+            ok = dns.result(timeout=timeout + 2)
+        except Exception:
+            ok = False
+        return "" if ok else "DNS resolver not answering"
+    finally:
+        ex.shutdown(wait=False)
+
+
+def monitor_online(timeout=3):
+    return not monitor_problem(timeout)
+
+
+def stalled(hs, ep, height, now, limit):
+    """True when the height has not moved for more than `limit` seconds."""
+    last_h, last_t = hs.get(ep, (None, now))
+    if height != last_h:
+        hs[ep] = (height, now)
+        return False
+    return now - last_t > limit
+
+
+# ---------------------------------------------------------------- storage
+def open_db(path, cleanup=True):
+    db = sqlite3.connect(path, timeout=30)
+    db.execute("PRAGMA busy_timeout=30000")
+    try:
+        db.execute("PRAGMA journal_mode=WAL")
+    except sqlite3.OperationalError:
+        pass
+    db.executescript("""
+        CREATE TABLE IF NOT EXISTS probes(ts INTEGER, ep TEXT, res INTEGER, ms INTEGER,
+                                          height INTEGER, err TEXT);
+        CREATE INDEX IF NOT EXISTS probes_ep_ts ON probes(ep, ts);
+        CREATE TABLE IF NOT EXISTS sent(day TEXT, key TEXT, PRIMARY KEY(day, key));
+    """)
+    if cleanup:
+        db.execute("DELETE FROM probes WHERE ts < ?", (int(time.time()) - RETENTION_DAYS * 86400,))
+        db.commit()
+    return db
+
+
+def once(db, day, key):
+    try:
+        db.execute("INSERT INTO sent(day, key) VALUES(?, ?)", (day, key))
+        db.commit()
+        return True
+    except sqlite3.IntegrityError:
+        return False
+
+
+# ------------------------------------------------------------ budget math
+def day_bounds(ts):
+    start = ts - ts % 86400
+    return start, start + 86400
+
+
+def day_str(ts):
+    return datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%d")
+
+
+def mmss(s):
+    m, sec = divmod(int(max(s, 0)), 60)
+    return f"{m}:{sec:02d}"
+
+
+def day_stats(db, ep, start, end, interval):
+    """(failed seconds, monitored seconds, probe count). Each probe covers the time
+    since the previous one, capped at 2 intervals; longer gaps count as unmonitored."""
+    rows = db.execute("SELECT ts, res FROM probes WHERE ep=? AND ts>=? AND ts<? ORDER BY ts",
+                      (ep, start, end)).fetchall()
+    fail = cov = 0
+    prev = None
+    for ts, res in rows:
+        dt = min(ts - prev, 2 * interval) if prev is not None else interval
+        cov += dt
+        if res == FAIL:
+            fail += dt
+        prev = ts
+    return fail, cov, len(rows)
+
+
+def icon(pct):
+    return "✅" if pct < 50 else "🟡" if pct < 90 else "🟠" if pct < 100 else "🔴"
+
+
+def allowance(args, seconds):
+    """Allowed downtime in whole seconds. Rounded: (1 - 0.99) * 86400 is 864.0000000000007
+    in floating point, and truncating that later would print 14:23 instead of 14:24."""
+    return round((1 - args.threshold) * seconds)
+
+
+def month_bounds(ts):
+    d = datetime.fromtimestamp(ts, timezone.utc)
+    start = datetime(d.year, d.month, 1, tzinfo=timezone.utc)
+    end = datetime(d.year + (d.month == 12), d.month % 12 + 1, 1, tzinfo=timezone.utc)
+    return int(start.timestamp()), int(end.timestamp())
+
+
+def day_fail(db, ep, day, interval, now, cache):
+    """(failed seconds, probe count) for one UTC day; finished days are cached."""
+    key = (ep, day)
+    if cache is not None and key in cache:
+        return cache[key]
+    fail, _cov, n = day_stats(db, ep, day, day + 86400, interval)
+    if cache is not None and day + 86400 <= now:
+        cache[key] = (fail, n)
+    return fail, n
+
+
+def usage_by_node(db, eps, args, start, end, ref, cache=None):
+    """Per node over [start, end): [(day, worst endpoint fail s)], total, per-endpoint totals.
+    Days on which the monitor recorded nothing are skipped (unmonitored, not downtime)."""
+    last_day = ref - ref % 86400
+    days = range(start, min(end, last_day + 86400), 86400)
+    nodes = {}
+    for node in dict.fromkeys(e[0] for e in eps):
+        names = [e[1] for e in eps if e[0] == node]
+        daily, per_ep = [], {n: 0 for n in names}
+        for d in days:
+            stats = {n: day_fail(db, f"{node}/{n}", d, args.interval, ref, cache) for n in names}
+            if max(s[1] for s in stats.values()) == 0:
+                continue
+            daily.append((d, max(s[0] for s in stats.values())))
+            for n, s in stats.items():
+                per_ep[n] += s[0]
+        nodes[node] = (daily, sum(w for _d, w in daily), per_ep)
+    return nodes
+
+
+def month_data(db, eps, args, ref, cache=None):
+    """Month-to-date per node (see usage_by_node)."""
+    start, end = month_bounds(ref)
+    if args.month_budget_minutes:
+        allowed = args.month_budget_minutes * 60
+    else:
+        allowed = allowance(args, end - start)
+    return start, end, allowed, usage_by_node(db, eps, args, start, end, ref, cache)
+
+
+def add_months(ts, n):
+    d = datetime.fromtimestamp(ts, timezone.utc)
+    m = d.month - 1 + n
+    return int(datetime(d.year + m // 12, m % 12 + 1, d.day, tzinfo=timezone.utc).timestamp())
+
+
+def period_bounds(db, args, ref):
+    """(start, end) of the long period (default 3 months), starting at --period-start
+    or, when not given, at the first day the monitor has data for."""
+    if args.period_start:
+        start = int(datetime.strptime(args.period_start, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp())
+    else:
+        row = db.execute("SELECT MIN(ts) FROM probes").fetchone()
+        start = (row[0] or ref) // 86400 * 86400
+    d = datetime.fromtimestamp(start, timezone.utc)
+    if d.day > 28:  # keep add_months valid
+        start = int(datetime(d.year, d.month, 28, tzinfo=timezone.utc).timestamp())
+    return start, add_months(start, args.period_months)
+
+
+def period_data(db, eps, args, ref, cache=None):
+    start, end = period_bounds(db, args, ref)
+    allowed = allowance(args, end - start)
+    return start, end, allowed, usage_by_node(db, eps, args, start, end, ref, cache)
+
+
+def build_period(db, eps, args, ref, cache=None):
+    start, end, allowed, nodes = period_data(db, eps, args, ref, cache)
+    total_days = (end - start) // 86400
+    elapsed = max(1.0, (min(ref, end) - start) / 86400)
+    out = [f"📆 {args.period_months}-month period {day_str(start)} → {day_str(end)} (UTC, {total_days} days): "
+           f"allowance per node {mmss(allowed)} min:sec ({(1 - args.threshold) * 100:.2g}%)"]
+    for node, (daily, total, _per_ep) in nodes.items():
+        pct = total / allowed * 100
+        proj = total / elapsed * total_days
+        out.append(f"{icon(pct)} {node}: used {mmss(total)} ({pct:.1f}%), remaining {mmss(allowed - total)}; "
+                   f"day {elapsed:.0f}/{total_days}, at this pace {mmss(proj)} by the end "
+                   f"({proj / allowed * 100:.0f}% of allowance)")
+    return "\n".join(out)
+
+
+def build_month(db, eps, args, ref, history=False, cache=None):
+    start, end, allowed, nodes = month_data(db, eps, args, ref, cache)
+    label = datetime.fromtimestamp(start, timezone.utc).strftime("%b %Y")
+    if args.month_budget_minutes:
+        basis = f"custom {args.month_budget_minutes:g} min"
+    else:
+        basis = f"{(1 - args.threshold) * 100:.2g}% of {(end - start) // 86400} days"
+    out = [f"🗓 {label} (UTC) monthly downtime allowance per node: {mmss(allowed)} min:sec ({basis})"]
+    for node, (daily, total, per_ep) in nodes.items():
+        pct = total / allowed * 100
+        out.append(f"{icon(pct)} {node}: used {mmss(total)} ({pct:.1f}%), remaining {mmss(allowed - total)}")
+        if history:
+            for d, w in daily:
+                tag = " (so far)" if d + 86400 > ref else ""
+                out.append(f"   {day_str(d)[5:]}  down {mmss(w):>6}   uptime {100 - w / 864:.2f}%{tag}")
+            out.append("   per endpoint: " + ", ".join(f"{n} {mmss(s)}" for n, s in per_ep.items()))
+    return "\n".join(out)
+
+
+def build_report(db, eps, args, start):
+    allowed = allowance(args, 86400)
+    now = int(time.time())
+    per_node = {}
+    for node, name, _kind, _url in eps:
+        fail, cov, n = day_stats(db, f"{node}/{name}", start, start + 86400, args.interval)
+        per_node.setdefault(node, []).append((name, fail, cov, n))
+    out = [f"📊 {day_str(start)} UTC  |  budget per endpoint: {mmss(allowed)} "
+           f"({args.threshold * 100:.2f}% uptime)"]
+    for node, items in per_node.items():
+        name, fail, _cov, _n = max(items, key=lambda x: x[1])
+        pct = fail / allowed * 100
+        out.append(f"\n{icon(pct)} {node}: worst endpoint '{name}' down {mmss(fail)} of "
+                   f"{mmss(allowed)} ({pct:.0f}% used), left {mmss(allowed - fail)}")
+        for name, fail, _cov, n in items:
+            out.append(f"   {name:<5} down {mmss(fail):>6}   used {fail / allowed * 100:5.1f}%   probes {n}")
+        elapsed = min(now, start + 86400) - start
+        cov = items[0][2]
+        if elapsed > 600 and cov < 0.9 * elapsed:
+            out.append(f"   ⚠ monitor covered only {cov / elapsed * 100:.0f}% of the day "
+                       f"(gaps = monitor was off, not counted as downtime)")
+    if start <= now < start + 86400:
+        out.append(f"\n⏳ {mmss(start + 86400 - now)} left in this UTC day (resets 00:00 UTC)")
+    return "\n".join(out)
+
+
+# ------------------------------------------------------------------ alerts
+PENDING = []  # (utc time text, chunk) alerts that failed to send; retried every cycle
+
+
+def _send(token, chat, chunk):
+    data = urllib.parse.urlencode({"chat_id": chat, "text": chunk}).encode()
+    try:
+        urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage",
+                               data=data, timeout=15).read()
+        return True
+    except Exception as e:
+        print("telegram send failed:", e, file=sys.stderr, flush=True)
+        return False
+
+
+def flush_pending():
+    token, chat = os.environ.get("GL1_TG_TOKEN"), os.environ.get("GL1_TG_CHAT")
+    if not token or not chat:
+        return
+    while PENDING:
+        when, chunk = PENDING[0]
+        if not _send(token, chat, f"⏱ delayed alert (first tried {when} UTC)\n{chunk}"):
+            return  # still offline: keep the rest, try again next cycle
+        PENDING.pop(0)
+
+
+def tg(text):
+    token, chat = os.environ.get("GL1_TG_TOKEN"), os.environ.get("GL1_TG_CHAT")
+    if not token or not chat:
+        print(text, flush=True)
+        return
+    flush_pending()
+    prefix = os.environ.get("GL1_TG_PREFIX", "").strip()  # e.g. "[probe-1]" to tell monitors apart
+    if prefix:
+        text = f"{prefix} {text}"
+    chunks, cur = [], ""
+    for line in text.split("\n"):  # Telegram caps messages at 4096 chars
+        if len(cur) + len(line) + 1 > 3800 and cur:
+            chunks.append(cur)
+            cur = ""
+        cur += line + "\n"
+    chunks.append(cur)
+    for chunk in chunks:
+        chunk = chunk.rstrip()
+        if PENDING or not _send(token, chat, chunk):
+            PENDING.append((time.strftime("%H:%M:%S", time.gmtime()), chunk))
+            del PENDING[:-50]  # keep at most the newest 50
+
+
+def make_alerts(db, eps, args, mem, now, outcomes):
+    msgs = []
+    allowed = allowance(args, 86400)
+    start, _ = day_bounds(now)
+    day = day_str(now)
+    down, up = {}, {}
+    for (node, name, _k, _u), res, err in outcomes:
+        ep = f"{node}/{name}"
+        f = mem["fails"].get(ep, 0)
+        if res == FAIL:
+            f += 1
+            if f == 2:  # two consecutive failures = real outage, not a blip
+                down.setdefault(node, []).append(f"{name} ({err})")
+        elif res == OK:
+            if f >= 2:
+                up.setdefault(node, []).append(f"{name} (~{mmss(f * args.interval)})")
+            f = 0
+        mem["fails"][ep] = f
+    nodes = list(dict.fromkeys(e[0] for e in eps))
+    worst = {}
+    for node in nodes:
+        worst[node] = max(day_stats(db, f"{e[0]}/{e[1]}", start, start + 86400, args.interval)[0]
+                          for e in eps if e[0] == node)
+    mstart, _mend, mallowed, mnodes = month_data(db, eps, args, now, mem.setdefault("daycache", {}))
+    for node, items in down.items():
+        msgs.append(f"🔴 {node} DOWN: " + ", ".join(items))
+    for node, items in up.items():
+        w = worst[node]
+        mt = mnodes[node][1]
+        msgs.append(f"✅ {node} back up: " + ", ".join(items) +
+                    f"\nToday worst endpoint: down {mmss(w)} of {mmss(allowed)}, left {mmss(allowed - w)}"
+                    f"\nMonth: used {mmss(mt)} of {mmss(mallowed)}, remaining {mmss(mallowed - mt)}")
+    mkey = datetime.fromtimestamp(mstart, timezone.utc).strftime("%Y-%m")
+    for node in nodes:
+        total = mnodes[node][1]
+        mpct = total / mallowed * 100
+        crossed = [lv for lv in MONTH_LEVELS if mpct >= lv and once(db, mkey, f"{node}:m{lv}")]
+        if crossed:
+            msgs.append(f"{icon(mpct)} {node}: {crossed[-1]}% of the MONTH downtime allowance used "
+                        f"({mmss(total)} / {mmss(mallowed)}), remaining {mmss(mallowed - total)}")
+    pstart, _pend, pallowed, pnodes = period_data(db, eps, args, now, mem.setdefault("daycache", {}))
+    pkey = "period-" + day_str(pstart)
+    for node in nodes:
+        ptotal = pnodes[node][1]
+        ppct = ptotal / pallowed * 100
+        crossed = [lv for lv in PERIOD_LEVELS if ppct >= lv and once(db, pkey, f"{node}:p{lv}")]
+        if crossed:
+            msgs.append(f"{icon(ppct)} {node}: {crossed[-1]}% of the {args.period_months}-MONTH downtime allowance used "
+                        f"({mmss(ptotal)} / {mmss(pallowed)}), remaining {mmss(pallowed - ptotal)}")
+    for node in nodes:
+        pct = worst[node] / allowed * 100
+        crossed = [lv for lv in LEVELS if pct >= lv and once(db, day, f"{node}:{lv}")]
+        if crossed:
+            lv = crossed[-1]
+            tail = ("🚩 over budget: this endpoint would be flagged for today"
+                    if lv >= 100 else f"left {mmss(allowed - worst[node])}")
+            msgs.append(f"{icon(pct)} {node}: {lv}% of today's downtime budget used "
+                        f"({mmss(worst[node])} / {mmss(allowed)}), {tail}")
+    if now - start >= 300:
+        prev = start - 86400
+        if once(db, day_str(prev), "summary"):
+            if db.execute("SELECT 1 FROM probes WHERE ts>=? AND ts<? LIMIT 1", (prev, start)).fetchone():
+                msgs.append("Daily summary\n" + build_report(db, eps, args, prev) + "\n\n" +
+                            build_month(db, eps, args, prev, cache=mem["daycache"]) + "\n\n" +
+                        build_period(db, eps, args, prev, cache=mem["daycache"]))
+    return msgs
+
+
+# --------------------------------------------------------------- main loop
+def cycle(db, eps, args, mem, now):
+    out, rows = [], []
+    with ThreadPoolExecutor(max_workers=len(eps)) as ex:
+        futs = [(e, ex.submit(probe, e[2], e[3], args)) for e in eps]
+        for e, fut in futs:
+            res, h, err, ms = fut.result()
+            ep = f"{e[0]}/{e[1]}"
+            if res == OK and h is not None and stalled(mem["hs"], ep, h, now, args.stall_seconds):
+                res, err = FAIL, "height stalled"
+            rows.append((now, ep, res, ms, h, err))
+            out.append((e, res, err))
+    why = monitor_problem() if any(r[2] == FAIL for r in rows) else ""
+    if why:
+        # our own network is down: record nothing, count no downtime, send no node alerts
+        print(f"monitor network down at {now} ({why}): cycle skipped, not counted", file=sys.stderr, flush=True)
+        return [(e, THROTTLED, "monitor offline") for e, _res, _err in out]
+    # write only after all probes finished, so the DB lock is held for milliseconds, not seconds
+    db.executemany("INSERT INTO probes VALUES(?,?,?,?,?,?)", rows)
+    db.commit()
+    return out
+
+
+def run(args, eps):
+    db = open_db(args.db)
+    mem = {"hs": {}, "fails": {}}
+    while True:
+        t0 = time.time()
+        now = int(t0)
+        flush_pending()
+        outcomes = cycle(db, eps, args, mem, now)
+        for m in make_alerts(db, eps, args, mem, now, outcomes):
+            tg(m)
+        if args.once:
+            return
+        time.sleep(max(1.0, args.interval - (time.time() - t0)))
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("cmd", choices=["run", "report"])
+    p.add_argument("--db", default=os.path.expanduser("~/api_watchtower.sqlite3"))
+    p.add_argument("--interval", type=int, default=30, help="seconds between probe cycles")
+    p.add_argument("--threshold", type=float, default=0.995, help="daily uptime target")
+    p.add_argument("--stall-seconds", type=int, default=180)
+    p.add_argument("--timeout", type=int, default=10)
+    p.add_argument("--exclude-503", action="store_true",
+                   help="treat HTTP 503 as throttled (not downtime). Default counts it as downtime (safer).")
+    p.add_argument("--endpoints", help="JSON file: [[node, name, kind, url], ...] (required)")
+    p.add_argument("--once", action="store_true", help="run a single cycle and exit")
+    p.add_argument("--day", help="report for YYYY-MM-DD (UTC)")
+    p.add_argument("--month-budget-minutes", type=float, default=None,
+                   help="monthly downtime allowance per node in minutes "
+                        "(default: (1 - threshold) of the month, e.g. 446:24 for October)")
+    p.add_argument("--retries", type=int, default=1,
+                   help="re-probe a failed endpoint this many times before counting it as down")
+    p.add_argument("--retry-delay", type=float, default=4.0, help="seconds between a failure and its retry")
+    p.add_argument("--period-months", type=int, default=3, help="length of the long period (default 3)")
+    p.add_argument("--period-start", help="YYYY-MM-DD start of the long period (default: first day with data)")
+    p.add_argument("--history", action="store_true", help="report: list every day of the month so far")
+    args = p.parse_args()
+    if not args.endpoints:
+        p.error("--endpoints FILE is required (see endpoints.example.json)")
+    eps = [tuple(e) for e in json.load(open(args.endpoints))]
+    if args.cmd == "run":
+        run(args, eps)
+    else:
+        db = open_db(args.db, cleanup=False)
+        if args.day:
+            start = int(datetime.strptime(args.day, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp())
+            ref = start
+        else:
+            ref = int(time.time())
+            start, _ = day_bounds(ref)
+        print(build_report(db, eps, args, start) + "\n\n" +
+              build_month(db, eps, args, ref, history=args.history) + "\n\n" +
+              build_period(db, eps, args, ref))
+
+
+if __name__ == "__main__":
+    main()

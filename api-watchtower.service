@@ -1,0 +1,14 @@
+[Unit]
+Description=API Watchtower (API node downtime monitor)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=/etc/api-watchtower.env
+StateDirectory=api-watchtower
+ExecStart=/usr/bin/python3 /opt/api-watchtower/api_watchtower.py run --endpoints /opt/api-watchtower/endpoints.json --db /var/lib/api-watchtower/probes.sqlite3
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
