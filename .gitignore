@@ -1,0 +1,8 @@
+# Secrets and local data never go into the repository.
+*.env
+!*.env.example
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+__pycache__/
+my-endpoints.json
