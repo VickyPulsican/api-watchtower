@@ -26,6 +26,20 @@ and needs no account except a Telegram bot for alerts.
 A node's daily usage is the downtime of its **worst endpoint** that day; its monthly
 usage is the sum of those daily figures.
 
+## How many probes
+
+| | |
+|---|---|
+| Probe cycle | every 30 s (`--interval`) |
+| Per endpoint | **2 probes a minute, 120 an hour, 2,880 a day** |
+| A node with 5 endpoints | 14,400 probes a day |
+| Failed probe | one extra retry after 4 s |
+| Two monitors on two machines | each keeps its own count; the figures above are per monitor |
+
+Every probe is one small request. Each result is stored, and each probe is charged for the
+time since the previous probe (at most two intervals, 60 s). A 5-minute outage therefore
+shows as about 5:00, give or take one interval.
+
 ## What it checks
 
 | Kind | Probe | Counts as up when |
@@ -49,6 +63,22 @@ usage is the sum of those daily figures.
 - While the monitor itself was off, those minutes are not downtime. The report says how
   much of the day was actually covered.
 
+## What happens next
+
+| Situation | What the monitor does | Alert |
+|---|---|---|
+| Everything answers | Stores the result, adds no downtime | None. Only the daily summary arrives |
+| One probe fails, the retry works | Counts it as up | None |
+| A probe fails after its retry | Counts the time as down | None yet, it could be a blip |
+| **Two failed cycles in a row** (about a minute) | Counts the downtime and marks the endpoint down | 🔴 DOWN |
+| Downtime keeps adding up | Compares with the daily allowance | 🟡 / 🟠 at 25, 50, 75, 90 %, once each |
+| The endpoint answers again | Stops counting | ✅ back up, with the downtime and what is left |
+| Today's allowance is gone (100 %) | Keeps counting | 🔴 plus `🚩 over budget: this endpoint would be flagged for today` |
+| The monitor's own network or DNS is down | Skips the cycle, counts nothing | None |
+
+With two monitors, an outage is real when **both** report it. If only one reports it, look
+at that monitor's own connection first.
+
 ## Alerts
 
 | Alert | When |
@@ -61,6 +91,60 @@ usage is the sum of those daily figures.
 
 Icons: ✅ under 50 %, 🟡 under 90 %, 🟠 under 100 %, 🔴 100 % or more.
 If Telegram is unreachable, alerts are kept (the newest 50) and sent later, marked as delayed.
+
+## Sample messages
+
+Names here are examples. `[probe-1]` is the label from `GL1_TG_PREFIX`.
+
+```
+[probe-1] 🔴 RPC-1 DOWN: evm (HTTP 503), rpc (HTTP 503), api (HTTP 503)
+
+[probe-1] ✅ RPC-1: 25% of today's downtime budget used (1:48 / 7:12), left 5:24
+
+[probe-1] ✅ RPC-1 back up: evm (~2:00), rpc (~2:00), api (~2:00)
+Today worst endpoint: down 2:00 of 7:12, left 5:12
+Month: used 9:00 of 223:12, remaining 214:12
+```
+
+The daily summary, sent shortly after 00:00 UTC for the day that just ended:
+
+```
+[probe-1] Daily summary
+📊 2026-12-04 UTC  |  budget per endpoint: 7:12 (99.50% uptime)
+
+✅ RPC-1: worst endpoint 'evm' down 2:00 of 7:12 (28% used), left 5:12
+   evm   down   2:00   used  27.8%   probes 2880
+   rpc   down   2:00   used  27.8%   probes 2880
+   api   down   2:00   used  27.8%   probes 2880
+   wss   down   2:00   used  27.8%   probes 2880
+   grpc  down   2:00   used  27.8%   probes 2880
+
+✅ RPC-2: worst endpoint 'grpc' down 0:30 of 7:12 (7% used), left 6:42
+   evm   down   0:00   used   0.0%   probes 2880
+   rpc   down   0:00   used   0.0%   probes 2880
+   api   down   0:00   used   0.0%   probes 2880
+   wss   down   0:00   used   0.0%   probes 2880
+   grpc  down   0:30   used   6.9%   probes 2880
+
+🗓 Dec 2026 (UTC) monthly downtime allowance per node: 223:12 min:sec (0.5% of 31 days)
+✅ RPC-1: used 9:00 (4.0%), remaining 214:12
+✅ RPC-2: used 0:30 (0.2%), remaining 222:42
+
+📆 3-month period 2026-12-01 → 2027-03-01 (UTC, 90 days): allowance per node 648:00 min:sec (0.5%)
+✅ RPC-1: used 9:00 (1.4%), remaining 639:00; day 3/90, at this pace 270:00 by the end (42% of allowance)
+✅ RPC-2: used 0:30 (0.1%), remaining 647:30; day 3/90, at this pace 15:00 by the end (2% of allowance)
+```
+
+## When an alert arrives
+
+1. **Check it yourself** from another place:
+   ```bash
+   curl -s -o /dev/null -w "%{http_code}\n" https://rpc.example.org/status
+   ```
+2. **Look at the other monitor.** Both reporting means a real outage.
+3. **On the server:** is the node running and synced (`systemctl status`, `journalctl -u <node>`), is the reverse proxy up (Caddy or nginx), is the disk full, did a restart just happen?
+4. **Fix it, then watch the ✅ back up message.** It shows how much of today's allowance is left.
+5. **Plan around the allowance.** At 99.5 % an endpoint has 7:12 a day. A planned restart or upgrade uses it, so do not stack them on the same day.
 
 ## Install
 
