@@ -20,6 +20,10 @@ button.on{border-color:var(--fg);font-weight:600}
 .up{color:var(--ok)}.down{color:var(--bad)}.stale,.throttled,.unknown{color:var(--warn)}
 .days{display:flex;gap:2px;height:18px;align-items:flex-end}
 .d{flex:1;min-width:3px;border-radius:1px;background:var(--ok)}.d.f{background:var(--bad)}.d.n{background:var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 14px}
+th,td{text-align:left;padding:6px 8px;border-top:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:500}
+.within{color:var(--ok)}.exceeded{color:var(--bad)}.nodata{color:var(--mut)}
+h2{font-size:16px;margin:18px 0 4px}
 @media(max-width:640px){.ep{grid-template-columns:1fr 1fr}.days{grid-column:1/-1}}
 </style>
 </head>
@@ -27,13 +31,37 @@ button.on{border-color:var(--fg);font-weight:600}
 <h1>API Watchtower</h1>
 <div class="mut" id="meta">loading…</div>
 <div class="bar" id="bar"></div>
+<h2>Downtime budget summary</h2>
+<div class="mut" id="sumnote"></div>
+<div id="sum"></div>
+<h2>Endpoints</h2>
 <div id="list"></div>
 <p class="mut" id="method"></p>
 <script>
 var DATA=null,FILTER="all";
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
 function pct(v){return v==null?"n/a":(v*100).toFixed(2)+"%"}
+function mmss(s){var m=Math.floor(s/60),x=s%60;return m+":"+(x<10?"0":"")+x}
+function ago(ts){var a=Math.max(0,Date.parse(DATA.generated)/1000-ts);return a<90?Math.round(a)+" s ago":Math.round(a/60)+" min ago"}
+function cell(w){
+  var td=el("td");
+  if(!w||w.status=="no data"){td.appendChild(el("span","nodata","no data"));return td}
+  var ok=w.status=="within";
+  td.appendChild(el("span",w.status,(ok?"within ":"EXCEEDED ")+(w.used_pct==null?"":w.used_pct+"%")));
+  td.appendChild(el("div","mut","down "+mmss(w.down_s)+" / "+mmss(w.allowed_s)));
+  td.appendChild(el("div","mut",w.days_monitored+" of "+w.days_elapsed+" days monitored"+(w.flagged_days?", "+w.flagged_days+" flagged":"")));
+  return td}
+function renderSum(){
+  var box=document.getElementById("sum");box.textContent="";
+  var t=el("table"),h=el("tr");
+  ["Node","Today","Last 7 days","This month","Long period"].forEach(function(x){h.appendChild(el("th",null,x))});
+  t.appendChild(h);
+  DATA.nodes.filter(function(n){return FILTER=="all"||n.group==FILTER}).forEach(function(n){
+    var r=el("tr"),c=el("td");c.appendChild(el("b",null,n.node));c.appendChild(el("div","mut",n.group+" · "+n.stage));r.appendChild(c);
+    ["today","7d","month","period"].forEach(function(k){r.appendChild(cell(n.summary[k]))});t.appendChild(r)});
+  box.appendChild(t)}
 function render(){
+  renderSum();
   var list=document.getElementById("list");list.textContent="";
   DATA.nodes.filter(function(n){return FILTER=="all"||n.group==FILTER}).forEach(function(n){
     var box=el("div","node"),head=el("div","head");
@@ -42,7 +70,7 @@ function render(){
     n.endpoints.forEach(function(e){
       var r=el("div","ep"),st=(e.last&&e.last.state)||"unknown";
       r.appendChild(el("span",null,e.name+" ("+e.kind+")"));
-      r.appendChild(el("span",st,st));
+      r.appendChild(el("span",st,st+(e.last?" · "+ago(e.last.ts):"")));
       r.appendChild(el("span",null,"7d "+pct(e.uptime_7d)));
       r.appendChild(el("span",null,"30d "+pct(e.uptime_30d)));
       var days=el("div","days");
@@ -56,7 +84,9 @@ function render(){
 function init(d){
   DATA=d;
   document.getElementById("meta").textContent="Updated "+d.generated+" · probe "+d.probe+" · "+d.tool;
-  var m=d.method;
+  var m=d.method,W=m.windows;
+  document.getElementById("sumnote").textContent="Target uptime "+(m.target_uptime*100).toFixed(2)+"% = "+mmss(m.daily_budget_s)+" of downtime allowed per UTC day per node (a node is as bad as its worst endpoint). Today "+W.today[0]+", last 7 days "+W["7d"][0]+" to "+W["7d"][1]+", month "+W.month[0]+" to "+W.month[1]+", long period "+W.period[0]+" to "+W.period[1]+". Days without monitoring are not counted as downtime.";
+
   document.getElementById("method").textContent="Own nodes probed every "+m.own_interval_s+" s, observed nodes every "+m.observed_interval_s+" s. A day counts only with at least "+m.min_monitored_hours_per_day+" h of monitoring; a day is flagged when downtime exceeds "+((1-m.target_uptime)*100).toFixed(2)+"% . Stages: "+m.stages.join(" < ")+".";
   var bar=document.getElementById("bar");
   ["all","own","observed"].forEach(function(g){

@@ -179,12 +179,12 @@ Each row is `[node, name, kind, url]`, with `kind` one of `evm`, `comet`, `lcd`,
 Alerts and budgets are grouped by `node`. After editing the file run
 `sudo systemctl restart api-watchtower`.
 
-## Observer mode and public status page (v1.1)
+## Observer mode and public status page (v1.2)
 
 Besides your own nodes, the tool can watch **other operators' public endpoints** (for example the ones listed on Chainlist for chain 29) and publish what it measured.
 
 - `--observe observed.json` lists the other endpoints (same format as `--endpoints`, see `observed.example.json`).
-- They are probed every 60 s by default (`--observe-interval`), gentler than your own nodes, with one light request each (`eth_blockNumber`, `/status`, ...).
+- They are probed every 30 s by default (`--observe-interval`), the same 2 probes per minute as your own nodes, with one light request each (`eth_blockNumber`, `/status`, ...).
 - Observed endpoints are **record only**: no Telegram alerts, no budget messages. Alerts stay for your own nodes.
 - `export` turns the recorded data into `status.json`; `web/index.html` shows it (Chainlist-style table, 30-day bars, stage badge).
 
@@ -193,7 +193,18 @@ python3 api_watchtower.py run    --endpoints endpoints.json --observe observed.j
 python3 api_watchtower.py export --endpoints endpoints.json --observe observed.json --out web/status.json
 ```
 
-Run `export` every 10 minutes (cron or a systemd timer) and serve the `web/` folder from any static host (GitHub Pages, nginx, ...). `--probe-name` sets the label shown for this probe.
+Run `export` every 10 minutes (cron or a systemd timer; probing never stops in between, the page only shows data up to the last export, and each endpoint shows how old its last probe is) and serve the `web/` folder from any static host (GitHub Pages, nginx, ...). `--probe-name` sets the label shown for this probe.
+
+**Downtime budget summary.** `status.json` and the page judge every node (and every endpoint in the JSON) against its downtime allowance for four windows, all in UTC:
+
+| Window | Allowance |
+|---|---|
+| Today | `(1 - target) x 86400 s` (7:12 at 99.5%) |
+| Last 7 days | the same share of 7 days |
+| This month | the same share of the month (`--month-budget-minutes` overrides it) |
+| Long period | the same share of 3 months (`--period-months`, `--period-start`) |
+
+Each cell shows downtime used, the allowance, the percentage used, how many days were monitored, and how many days were *flagged* (over the daily budget). Status is `within` or `exceeded`; a window with no recorded day says `no data`. As in the alert bot, a node's day is as bad as its worst endpoint that day, and time the monitor did not observe is not counted as downtime. For windows that are still running, `within` means "so far".
 
 **Stages** (per endpoint, a node shows its lowest stage). A day counts only when at least 20 h of it were monitored. A day is *flagged* when its downtime is above the budget (0.5% by default, `--threshold`).
 

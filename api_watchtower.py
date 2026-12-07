@@ -20,7 +20,7 @@ Commands:
     api_watchtower.py export --endpoints own.json --observe observed.json --out web/status.json
 
 Observer mode: --observe FILE lists OTHER operators' public endpoints (same format as
---endpoints). They are probed (default every 60 s) and RECORDED only: no Telegram alerts,
+--endpoints). They are probed (default every 30 s) and RECORDED only: no Telegram alerts,
 no budget messages. `export` turns everything recorded into status.json for web/index.html.
 
 Telegram (optional, otherwise alerts print to stdout):
@@ -45,7 +45,7 @@ from datetime import datetime, timezone
 FAIL, OK, THROTTLED = 0, 1, 2
 LEVELS = (25, 50, 75, 90, 100)  # % of daily budget used that trigger an alert
 MONTH_LEVELS = (50, 75, 90, 100)  # % of the monthly allowance used that trigger an alert
-UA = "api-watchtower/1.1"
+UA = "api-watchtower/1.2"
 RETENTION_DAYS = 130  # enough for a 3-month period plus margin
 PERIOD_LEVELS = (25, 50, 75, 90, 100)  # % of the period allowance that trigger an alert
 MIN_COVER = 20 * 3600  # a day only counts (as good or flagged) when we monitored at least 20 h of it
@@ -586,16 +586,18 @@ def stage_of(monitored, uptime30, flagged30, days_since_flag):
     return "Listed"
 
 
-def endpoint_export(db, node, name, kind, url, interval, args, now):
+def endpoint_export(db, node, name, kind, url, interval, args, now, lo):
+    """One endpoint: 30-day bars, stage, and the raw per-day (down s, covered s) table."""
     ep = f"{node}/{name}"
     today = now - now % 86400
     budget = allowance(args, 86400)
+    daily = {d: day_stats(db, ep, d, d + 86400, interval) for d in range(lo, today + 86400, 86400)}
     days, fail30, cov30, fail7, cov7 = [], 0, 0, 0, 0
     monitored = flagged30 = 0
     last_flag = None
     for i in range(29, -1, -1):
         d = today - i * 86400
-        fail, cov, n = day_stats(db, ep, d, d + 86400, interval)
+        fail, cov, n = daily[d]
         full = cov >= MIN_COVER or (d == today and cov > 0)
         flagged = cov >= MIN_COVER and fail > budget
         if cov:
@@ -622,24 +624,77 @@ def endpoint_export(db, node, name, kind, url, interval, args, now):
     avg = db.execute("SELECT AVG(ms) FROM probes WHERE ep=? AND res=? AND ts>=?",
                      (ep, OK, now - 86400)).fetchone()[0]
     days_since = (today - last_flag) // 86400 if last_flag is not None else None
-    return {"name": name, "kind": kind, "url": url, "stage": stage_of(monitored, up30, flagged30, days_since),
+    item = {"name": name, "kind": kind, "url": url,
+            "stage": stage_of(monitored, up30, flagged30, days_since),
             "uptime_7d": up7, "uptime_30d": up30, "monitored_days": monitored, "flagged_days_30d": flagged30,
             "avg_ms_24h": int(avg) if avg is not None else None, "last": last, "days": days}
+    return item, {d: (v[0], v[1]) for d, v in daily.items()}
+
+
+def windows(db, args, now):
+    """The four judging windows (UTC): today, last 7 days, this month, the long period (default 3 months)."""
+    today = now - now % 86400
+    ms, me = month_bounds(now)
+    ps, pe = period_bounds(db, args, now)
+    return {"today": (today, today + 86400), "7d": (today - 6 * 86400, today + 86400),
+            "month": (ms, me), "period": (ps, pe)}
+
+
+def summarize(daily, wins, args, now):
+    """Judge one endpoint (or a node, see below) against the downtime allowance of each window.
+    `daily` maps day start -> (down seconds, covered seconds). Days with nothing recorded are
+    unmonitored, not downtime. flagged_days = days over the daily budget (the registry's adverse days)."""
+    today = now - now % 86400
+    day_budget = allowance(args, 86400)
+    out = {}
+    for key, (ws, we) in wins.items():
+        allowed = (round(args.month_budget_minutes * 60) if key == "month" and args.month_budget_minutes
+                   else allowance(args, we - ws))
+        down = cov_s = mon = flagged = 0
+        elapsed = 0
+        for d in range(ws, min(we, today + 86400), 86400):
+            elapsed += 1
+            f, c = daily.get(d, (0, 0))
+            if c:
+                down, cov_s, mon = down + f, cov_s + c, mon + 1
+            if c >= MIN_COVER and f > day_budget:
+                flagged += 1
+        out[key] = {"start": day_str(ws), "end": day_str(we - 86400), "days_total": (we - ws) // 86400,
+                    "days_elapsed": elapsed, "days_monitored": mon, "allowed_s": allowed, "down_s": down,
+                    "used_pct": round(down / allowed * 100, 1) if allowed else None,
+                    "uptime": round(1 - down / cov_s, 5) if cov_s else None,
+                    "flagged_days": flagged,
+                    "status": "no data" if not mon else ("exceeded" if down > allowed else "within")}
+    return out
 
 
 def build_export(db, groups, args, now):
+    today = now - now % 86400
+    wins = windows(db, args, now)
+    lo = min(wins["period"][0], wins["month"][0], today - 29 * 86400)
     nodes = []
     for group, eps, interval in groups:
         for node in dict.fromkeys(e[0] for e in eps):
-            items = [endpoint_export(db, e[0], e[1], e[2], e[3], interval, args, now) for e in eps if e[0] == node]
+            items, dailies = [], []
+            for e in eps:
+                if e[0] != node:
+                    continue
+                item, daily = endpoint_export(db, e[0], e[1], e[2], e[3], interval, args, now, lo)
+                item["summary"] = summarize(daily, wins, args, now)
+                items.append(item)
+                dailies.append(daily)
+            # a node's day is as bad as its worst endpoint that day (same model as the alert bot)
+            node_daily = {d: (max(x[d][0] for x in dailies), max(x[d][1] for x in dailies)) for d in dailies[0]}
             lowest = min(items, key=lambda x: STAGES.index(x["stage"]))["stage"]
-            nodes.append({"node": node, "group": group, "stage": lowest, "endpoints": items})
-    return {"schema": "api-watchtower/status-v1",
+            nodes.append({"node": node, "group": group, "stage": lowest,
+                          "summary": summarize(node_daily, wins, args, now), "endpoints": items})
+    return {"schema": "api-watchtower/status-v2",
             "generated": datetime.fromtimestamp(now, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "tool": UA, "probe": args.probe_name,
             "method": {"target_uptime": args.threshold, "own_interval_s": args.interval,
                        "observed_interval_s": args.observe_interval, "min_monitored_hours_per_day": MIN_COVER // 3600,
-                       "stages": list(STAGES)},
+                       "daily_budget_s": allowance(args, 86400), "stages": list(STAGES),
+                       "windows": {k: [day_str(v[0]), day_str(v[1] - 86400)] for k, v in wins.items()}},
             "nodes": nodes}
 
 
@@ -670,8 +725,8 @@ def main():
                    help="treat HTTP 503 as throttled (not downtime). Default counts it as downtime (safer).")
     p.add_argument("--endpoints", help="JSON file: [[node, name, kind, url], ...] your OWN endpoints (alerts + budget)")
     p.add_argument("--observe", help="JSON file, same format: OTHER operators' public endpoints (record only, no alerts)")
-    p.add_argument("--observe-interval", type=int, default=60,
-                   help="seconds between probes of observed endpoints (default 60, gentler than your own)")
+    p.add_argument("--observe-interval", type=int, default=30,
+                   help="seconds between probes of observed endpoints (default 30, same as your own)")
     p.add_argument("--out", help="export: write status.json here (default: print)")
     p.add_argument("--probe-name", default="probe-1", help="export: label of this probe in status.json")
     p.add_argument("--once", action="store_true", help="run a single cycle and exit")
