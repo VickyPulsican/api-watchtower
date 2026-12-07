@@ -1,0 +1,4753 @@
+{
+ "schema": "api-watchtower/status-v2",
+ "generated": "2026-12-11T19:20:01Z",
+ "tool": "api-watchtower/1.4",
+ "probe": "probe-1",
+ "method": {
+  "target_uptime": 0.995,
+  "own_interval_s": 30,
+  "observed_interval_s": 30,
+  "min_monitored_hours_per_day": 20,
+  "daily_budget_s": 432,
+  "stages": [
+   "Listed",
+   "Verified",
+   "Reliable",
+   "Preferred"
+  ],
+  "tiers": {
+   "small": "block height or status",
+   "middle": "a whole latest block",
+   "heavy": "eth_call of about 25000000 gas, every 300 s, EVM only, not in the budget"
+  },
+  "windows": {
+   "today": [
+    "2026-12-11",
+    "2026-12-11"
+   ],
+   "7d": [
+    "2026-12-05",
+    "2026-12-11"
+   ],
+   "month": [
+    "2026-12-01",
+    "2026-12-31"
+   ],
+   "period": [
+    "2026-12-07",
+    "2027-03-06"
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "node": "gl1infra.online",
+   "group": "own",
+   "stage": "Listed",
+   "summary": {
+    "today": {
+     "start": "2026-12-11",
+     "end": "2026-12-11",
+     "days_total": 1,
+     "days_elapsed": 1,
+     "days_monitored": 1,
+     "allowed_s": 432,
+     "down_s": 90,
+     "used_pct": 20.8,
+     "uptime": 0.99869,
+     "flagged_days": 0,
+     "status": "within"
+    },
+    "7d": {
+     "start": "2026-12-05",
+     "end": "2026-12-11",
+     "days_total": 7,
+     "days_elapsed": 7,
+     "days_monitored": 5,
+     "allowed_s": 3024,
+     "down_s": 240,
+     "used_pct": 7.9,
+     "uptime": 0.99936,
+     "flagged_days": 0,
+     "status": "within"
+    },
+    "month": {
+     "start": "2026-12-01",
+     "end": "2026-12-31",
+     "days_total": 31,
+     "days_elapsed": 11,
+     "days_monitored": 5,
+     "allowed_s": 13392,
+     "down_s": 240,
+     "used_pct": 1.8,
+     "uptime": 0.99936,
+     "flagged_days": 0,
+     "status": "within"
+    },
+    "period": {
+     "start": "2026-12-07",
+     "end": "2027-03-06",
+     "days_total": 90,
+     "days_elapsed": 5,
+     "days_monitored": 5,
+     "allowed_s": 38880,
+     "down_s": 240,
+     "used_pct": 0.6,
+     "uptime": 0.99936,
+     "flagged_days": 0,
+     "status": "within"
+    }
+   },
+   "endpoints": [
+    {
+     "name": "evm",
+     "kind": "evm",
+     "url": "https://evm.gl1infra.online",
+     "stage": "Listed",
+     "uptime_7d": 0.99936,
+     "uptime_30d": 0.99936,
+     "monitored_days": 3,
+     "flagged_days_30d": 0,
+     "avg_ms_24h": 49,
+     "last": {
+      "ts": 1797015747,
+      "state": "stale",
+      "ms": 82,
+      "height": 14193752,
+      "error": null
+     },
+     "days": [
+      {
+       "day": "2026-11-12",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-13",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-14",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-15",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-16",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-17",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-18",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-19",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-20",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-21",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-22",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-23",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-24",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-25",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-26",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-27",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-28",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-29",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-30",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-01",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-02",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-03",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-04",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-05",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-06",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-07",
+       "down_s": 30,
+       "probes": 1559,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-08",
+       "down_s": 30,
+       "probes": 2880,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-09",
+       "down_s": 60,
+       "probes": 2881,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-10",
+       "down_s": 30,
+       "probes": 2880,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-11",
+       "down_s": 90,
+       "probes": 2286,
+       "monitored": true,
+       "flagged": false
+      }
+     ],
+     "heavy": {
+      "last": {
+       "ts": 1797015687,
+       "state": "ok",
+       "ms": 337,
+       "error": null
+      },
+      "runs_7d": 27,
+      "capped_7d": 0,
+      "uptime_7d": 1.0
+     },
+     "summary": {
+      "today": {
+       "start": "2026-12-11",
+       "end": "2026-12-11",
+       "days_total": 1,
+       "days_elapsed": 1,
+       "days_monitored": 1,
+       "allowed_s": 432,
+       "down_s": 90,
+       "used_pct": 20.8,
+       "uptime": 0.99869,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "7d": {
+       "start": "2026-12-05",
+       "end": "2026-12-11",
+       "days_total": 7,
+       "days_elapsed": 7,
+       "days_monitored": 5,
+       "allowed_s": 3024,
+       "down_s": 240,
+       "used_pct": 7.9,
+       "uptime": 0.99936,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "month": {
+       "start": "2026-12-01",
+       "end": "2026-12-31",
+       "days_total": 31,
+       "days_elapsed": 11,
+       "days_monitored": 5,
+       "allowed_s": 13392,
+       "down_s": 240,
+       "used_pct": 1.8,
+       "uptime": 0.99936,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "period": {
+       "start": "2026-12-07",
+       "end": "2027-03-06",
+       "days_total": 90,
+       "days_elapsed": 5,
+       "days_monitored": 5,
+       "allowed_s": 38880,
+       "down_s": 240,
+       "used_pct": 0.6,
+       "uptime": 0.99936,
+       "flagged_days": 0,
+       "status": "within"
+      }
+     }
+    },
+    {
+     "name": "rpc",
+     "kind": "comet",
+     "url": "https://rpc.gl1infra.online",
+     "stage": "Listed",
+     "uptime_7d": 0.99968,
+     "uptime_30d": 0.99968,
+     "monitored_days": 3,
+     "flagged_days_30d": 0,
+     "avg_ms_24h": 41,
+     "last": {
+      "ts": 1797015747,
+      "state": "stale",
+      "ms": 65,
+      "height": 14193752,
+      "error": null
+     },
+     "days": [
+      {
+       "day": "2026-11-12",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-13",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-14",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-15",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-16",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-17",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-18",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-19",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-20",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-21",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-22",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-23",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-24",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-25",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-26",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-27",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-28",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-29",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-30",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-01",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-02",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-03",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-04",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-05",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-06",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-07",
+       "down_s": 0,
+       "probes": 1559,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-08",
+       "down_s": 30,
+       "probes": 2880,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-09",
+       "down_s": 30,
+       "probes": 2881,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-10",
+       "down_s": 30,
+       "probes": 2880,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-11",
+       "down_s": 30,
+       "probes": 2286,
+       "monitored": true,
+       "flagged": false
+      }
+     ],
+     "summary": {
+      "today": {
+       "start": "2026-12-11",
+       "end": "2026-12-11",
+       "days_total": 1,
+       "days_elapsed": 1,
+       "days_monitored": 1,
+       "allowed_s": 432,
+       "down_s": 30,
+       "used_pct": 6.9,
+       "uptime": 0.99956,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "7d": {
+       "start": "2026-12-05",
+       "end": "2026-12-11",
+       "days_total": 7,
+       "days_elapsed": 7,
+       "days_monitored": 5,
+       "allowed_s": 3024,
+       "down_s": 120,
+       "used_pct": 4.0,
+       "uptime": 0.99968,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "month": {
+       "start": "2026-12-01",
+       "end": "2026-12-31",
+       "days_total": 31,
+       "days_elapsed": 11,
+       "days_monitored": 5,
+       "allowed_s": 13392,
+       "down_s": 120,
+       "used_pct": 0.9,
+       "uptime": 0.99968,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "period": {
+       "start": "2026-12-07",
+       "end": "2027-03-06",
+       "days_total": 90,
+       "days_elapsed": 5,
+       "days_monitored": 5,
+       "allowed_s": 38880,
+       "down_s": 120,
+       "used_pct": 0.3,
+       "uptime": 0.99968,
+       "flagged_days": 0,
+       "status": "within"
+      }
+     }
+    },
+    {
+     "name": "api",
+     "kind": "lcd",
+     "url": "https://api.gl1infra.online",
+     "stage": "Listed",
+     "uptime_7d": 0.99936,
+     "uptime_30d": 0.99936,
+     "monitored_days": 3,
+     "flagged_days_30d": 0,
+     "avg_ms_24h": 46,
+     "last": {
+      "ts": 1797015747,
+      "state": "stale",
+      "ms": 81,
+      "height": 14193752,
+      "error": null
+     },
+     "days": [
+      {
+       "day": "2026-11-12",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-13",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-14",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-15",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-16",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-17",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-18",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-19",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-20",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-21",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-22",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-23",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-24",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-25",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-26",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-27",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-28",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-29",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-30",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-01",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-02",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-03",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-04",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-05",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-06",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-07",
+       "down_s": 30,
+       "probes": 1559,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-08",
+       "down_s": 30,
+       "probes": 2880,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-09",
+       "down_s": 60,
+       "probes": 2881,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-10",
+       "down_s": 30,
+       "probes": 2880,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-11",
+       "down_s": 90,
+       "probes": 2286,
+       "monitored": true,
+       "flagged": false
+      }
+     ],
+     "summary": {
+      "today": {
+       "start": "2026-12-11",
+       "end": "2026-12-11",
+       "days_total": 1,
+       "days_elapsed": 1,
+       "days_monitored": 1,
+       "allowed_s": 432,
+       "down_s": 90,
+       "used_pct": 20.8,
+       "uptime": 0.99869,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "7d": {
+       "start": "2026-12-05",
+       "end": "2026-12-11",
+       "days_total": 7,
+       "days_elapsed": 7,
+       "days_monitored": 5,
+       "allowed_s": 3024,
+       "down_s": 240,
+       "used_pct": 7.9,
+       "uptime": 0.99936,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "month": {
+       "start": "2026-12-01",
+       "end": "2026-12-31",
+       "days_total": 31,
+       "days_elapsed": 11,
+       "days_monitored": 5,
+       "allowed_s": 13392,
+       "down_s": 240,
+       "used_pct": 1.8,
+       "uptime": 0.99936,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "period": {
+       "start": "2026-12-07",
+       "end": "2027-03-06",
+       "days_total": 90,
+       "days_elapsed": 5,
+       "days_monitored": 5,
+       "allowed_s": 38880,
+       "down_s": 240,
+       "used_pct": 0.6,
+       "uptime": 0.99936,
+       "flagged_days": 0,
+       "status": "within"
+      }
+     }
+    },
+    {
+     "name": "wss",
+     "kind": "wss",
+     "url": "wss://wss.gl1infra.online",
+     "stage": "Listed",
+     "uptime_7d": 0.99968,
+     "uptime_30d": 0.99968,
+     "monitored_days": 3,
+     "flagged_days_30d": 0,
+     "avg_ms_24h": 76,
+     "last": {
+      "ts": 1797015747,
+      "state": "stale",
+      "ms": 75,
+      "height": null,
+      "error": null
+     },
+     "days": [
+      {
+       "day": "2026-11-12",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-13",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-14",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-15",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-16",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-17",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-18",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-19",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-20",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-21",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-22",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-23",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-24",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-25",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-26",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-27",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-28",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-29",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-30",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-01",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-02",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-03",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-04",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-05",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-06",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-07",
+       "down_s": 0,
+       "probes": 1559,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-08",
+       "down_s": 30,
+       "probes": 2880,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-09",
+       "down_s": 30,
+       "probes": 2881,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-10",
+       "down_s": 30,
+       "probes": 2880,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-11",
+       "down_s": 30,
+       "probes": 2286,
+       "monitored": true,
+       "flagged": false
+      }
+     ],
+     "summary": {
+      "today": {
+       "start": "2026-12-11",
+       "end": "2026-12-11",
+       "days_total": 1,
+       "days_elapsed": 1,
+       "days_monitored": 1,
+       "allowed_s": 432,
+       "down_s": 30,
+       "used_pct": 6.9,
+       "uptime": 0.99956,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "7d": {
+       "start": "2026-12-05",
+       "end": "2026-12-11",
+       "days_total": 7,
+       "days_elapsed": 7,
+       "days_monitored": 5,
+       "allowed_s": 3024,
+       "down_s": 120,
+       "used_pct": 4.0,
+       "uptime": 0.99968,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "month": {
+       "start": "2026-12-01",
+       "end": "2026-12-31",
+       "days_total": 31,
+       "days_elapsed": 11,
+       "days_monitored": 5,
+       "allowed_s": 13392,
+       "down_s": 120,
+       "used_pct": 0.9,
+       "uptime": 0.99968,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "period": {
+       "start": "2026-12-07",
+       "end": "2027-03-06",
+       "days_total": 90,
+       "days_elapsed": 5,
+       "days_monitored": 5,
+       "allowed_s": 38880,
+       "down_s": 120,
+       "used_pct": 0.3,
+       "uptime": 0.99968,
+       "flagged_days": 0,
+       "status": "within"
+      }
+     }
+    },
+    {
+     "name": "grpc",
+     "kind": "grpc",
+     "url": "https://grpc.gl1infra.online",
+     "stage": "Listed",
+     "uptime_7d": 0.99936,
+     "uptime_30d": 0.99936,
+     "monitored_days": 3,
+     "flagged_days_30d": 0,
+     "avg_ms_24h": 71,
+     "last": {
+      "ts": 1797015747,
+      "state": "stale",
+      "ms": 72,
+      "height": null,
+      "error": null
+     },
+     "days": [
+      {
+       "day": "2026-11-12",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-13",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-14",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-15",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-16",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-17",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-18",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-19",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-20",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-21",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-22",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-23",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-24",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-25",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-26",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-27",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-28",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-29",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-30",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-01",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-02",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-03",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-04",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-05",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-06",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-07",
+       "down_s": 30,
+       "probes": 1559,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-08",
+       "down_s": 30,
+       "probes": 2880,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-09",
+       "down_s": 60,
+       "probes": 2881,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-10",
+       "down_s": 30,
+       "probes": 2880,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-11",
+       "down_s": 90,
+       "probes": 2286,
+       "monitored": true,
+       "flagged": false
+      }
+     ],
+     "summary": {
+      "today": {
+       "start": "2026-12-11",
+       "end": "2026-12-11",
+       "days_total": 1,
+       "days_elapsed": 1,
+       "days_monitored": 1,
+       "allowed_s": 432,
+       "down_s": 90,
+       "used_pct": 20.8,
+       "uptime": 0.99869,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "7d": {
+       "start": "2026-12-05",
+       "end": "2026-12-11",
+       "days_total": 7,
+       "days_elapsed": 7,
+       "days_monitored": 5,
+       "allowed_s": 3024,
+       "down_s": 240,
+       "used_pct": 7.9,
+       "uptime": 0.99936,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "month": {
+       "start": "2026-12-01",
+       "end": "2026-12-31",
+       "days_total": 31,
+       "days_elapsed": 11,
+       "days_monitored": 5,
+       "allowed_s": 13392,
+       "down_s": 240,
+       "used_pct": 1.8,
+       "uptime": 0.99936,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "period": {
+       "start": "2026-12-07",
+       "end": "2027-03-06",
+       "days_total": 90,
+       "days_elapsed": 5,
+       "days_monitored": 5,
+       "allowed_s": 38880,
+       "down_s": 240,
+       "used_pct": 0.6,
+       "uptime": 0.99936,
+       "flagged_days": 0,
+       "status": "within"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "node": "vicky.gl1infra.online",
+   "group": "own",
+   "stage": "Listed",
+   "summary": {
+    "today": {
+     "start": "2026-12-11",
+     "end": "2026-12-11",
+     "days_total": 1,
+     "days_elapsed": 1,
+     "days_monitored": 1,
+     "allowed_s": 432,
+     "down_s": 60,
+     "used_pct": 13.9,
+     "uptime": 0.99912,
+     "flagged_days": 0,
+     "status": "within"
+    },
+    "7d": {
+     "start": "2026-12-05",
+     "end": "2026-12-11",
+     "days_total": 7,
+     "days_elapsed": 7,
+     "days_monitored": 5,
+     "allowed_s": 3024,
+     "down_s": 150,
+     "used_pct": 5.0,
+     "uptime": 0.9996,
+     "flagged_days": 0,
+     "status": "within"
+    },
+    "month": {
+     "start": "2026-12-01",
+     "end": "2026-12-31",
+     "days_total": 31,
+     "days_elapsed": 11,
+     "days_monitored": 5,
+     "allowed_s": 13392,
+     "down_s": 150,
+     "used_pct": 1.1,
+     "uptime": 0.9996,
+     "flagged_days": 0,
+     "status": "within"
+    },
+    "period": {
+     "start": "2026-12-07",
+     "end": "2027-03-06",
+     "days_total": 90,
+     "days_elapsed": 5,
+     "days_monitored": 5,
+     "allowed_s": 38880,
+     "down_s": 150,
+     "used_pct": 0.4,
+     "uptime": 0.9996,
+     "flagged_days": 0,
+     "status": "within"
+    }
+   },
+   "endpoints": [
+    {
+     "name": "evm",
+     "kind": "evm",
+     "url": "https://evm.vicky.gl1infra.online",
+     "stage": "Listed",
+     "uptime_7d": 0.9996,
+     "uptime_30d": 0.9996,
+     "monitored_days": 3,
+     "flagged_days_30d": 0,
+     "avg_ms_24h": 47,
+     "last": {
+      "ts": 1797015747,
+      "state": "stale",
+      "ms": 71,
+      "height": 14193752,
+      "error": null
+     },
+     "days": [
+      {
+       "day": "2026-11-12",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-13",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-14",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-15",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-16",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-17",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-18",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-19",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-20",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-21",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-22",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-23",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-24",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-25",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-26",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-27",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-28",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-29",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-30",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-01",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-02",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-03",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-04",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-05",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-06",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-07",
+       "down_s": 30,
+       "probes": 1559,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-08",
+       "down_s": 0,
+       "probes": 2880,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-09",
+       "down_s": 30,
+       "probes": 2881,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-10",
+       "down_s": 30,
+       "probes": 2880,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-11",
+       "down_s": 60,
+       "probes": 2286,
+       "monitored": true,
+       "flagged": false
+      }
+     ],
+     "heavy": {
+      "last": {
+       "ts": 1797015687,
+       "state": "ok",
+       "ms": 389,
+       "error": null
+      },
+      "runs_7d": 27,
+      "capped_7d": 0,
+      "uptime_7d": 1.0
+     },
+     "summary": {
+      "today": {
+       "start": "2026-12-11",
+       "end": "2026-12-11",
+       "days_total": 1,
+       "days_elapsed": 1,
+       "days_monitored": 1,
+       "allowed_s": 432,
+       "down_s": 60,
+       "used_pct": 13.9,
+       "uptime": 0.99912,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "7d": {
+       "start": "2026-12-05",
+       "end": "2026-12-11",
+       "days_total": 7,
+       "days_elapsed": 7,
+       "days_monitored": 5,
+       "allowed_s": 3024,
+       "down_s": 150,
+       "used_pct": 5.0,
+       "uptime": 0.9996,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "month": {
+       "start": "2026-12-01",
+       "end": "2026-12-31",
+       "days_total": 31,
+       "days_elapsed": 11,
+       "days_monitored": 5,
+       "allowed_s": 13392,
+       "down_s": 150,
+       "used_pct": 1.1,
+       "uptime": 0.9996,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "period": {
+       "start": "2026-12-07",
+       "end": "2027-03-06",
+       "days_total": 90,
+       "days_elapsed": 5,
+       "days_monitored": 5,
+       "allowed_s": 38880,
+       "down_s": 150,
+       "used_pct": 0.4,
+       "uptime": 0.9996,
+       "flagged_days": 0,
+       "status": "within"
+      }
+     }
+    },
+    {
+     "name": "rpc",
+     "kind": "comet",
+     "url": "https://rpc.vicky.gl1infra.online",
+     "stage": "Listed",
+     "uptime_7d": 0.99968,
+     "uptime_30d": 0.99968,
+     "monitored_days": 3,
+     "flagged_days_30d": 0,
+     "avg_ms_24h": 35,
+     "last": {
+      "ts": 1797015747,
+      "state": "stale",
+      "ms": 60,
+      "height": 14193752,
+      "error": null
+     },
+     "days": [
+      {
+       "day": "2026-11-12",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-13",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-14",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-15",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-16",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-17",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-18",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-19",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-20",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-21",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-22",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-23",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-24",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-25",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-26",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-27",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-28",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-29",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-30",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-01",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-02",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-03",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-04",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-05",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-06",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-07",
+       "down_s": 0,
+       "probes": 1559,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-08",
+       "down_s": 0,
+       "probes": 2880,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-09",
+       "down_s": 30,
+       "probes": 2881,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-10",
+       "down_s": 30,
+       "probes": 2880,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-11",
+       "down_s": 60,
+       "probes": 2286,
+       "monitored": true,
+       "flagged": false
+      }
+     ],
+     "summary": {
+      "today": {
+       "start": "2026-12-11",
+       "end": "2026-12-11",
+       "days_total": 1,
+       "days_elapsed": 1,
+       "days_monitored": 1,
+       "allowed_s": 432,
+       "down_s": 60,
+       "used_pct": 13.9,
+       "uptime": 0.99912,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "7d": {
+       "start": "2026-12-05",
+       "end": "2026-12-11",
+       "days_total": 7,
+       "days_elapsed": 7,
+       "days_monitored": 5,
+       "allowed_s": 3024,
+       "down_s": 120,
+       "used_pct": 4.0,
+       "uptime": 0.99968,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "month": {
+       "start": "2026-12-01",
+       "end": "2026-12-31",
+       "days_total": 31,
+       "days_elapsed": 11,
+       "days_monitored": 5,
+       "allowed_s": 13392,
+       "down_s": 120,
+       "used_pct": 0.9,
+       "uptime": 0.99968,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "period": {
+       "start": "2026-12-07",
+       "end": "2027-03-06",
+       "days_total": 90,
+       "days_elapsed": 5,
+       "days_monitored": 5,
+       "allowed_s": 38880,
+       "down_s": 120,
+       "used_pct": 0.3,
+       "uptime": 0.99968,
+       "flagged_days": 0,
+       "status": "within"
+      }
+     }
+    },
+    {
+     "name": "api",
+     "kind": "lcd",
+     "url": "https://api.vicky.gl1infra.online",
+     "stage": "Listed",
+     "uptime_7d": 0.9996,
+     "uptime_30d": 0.9996,
+     "monitored_days": 3,
+     "flagged_days_30d": 0,
+     "avg_ms_24h": 46,
+     "last": {
+      "ts": 1797015747,
+      "state": "stale",
+      "ms": 81,
+      "height": 14193752,
+      "error": null
+     },
+     "days": [
+      {
+       "day": "2026-11-12",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-13",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-14",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-15",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-16",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-17",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-18",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-19",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-20",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-21",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-22",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-23",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-24",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-25",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-26",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-27",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-28",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-29",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-30",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-01",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-02",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-03",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-04",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-05",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-06",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-07",
+       "down_s": 30,
+       "probes": 1559,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-08",
+       "down_s": 0,
+       "probes": 2880,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-09",
+       "down_s": 30,
+       "probes": 2881,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-10",
+       "down_s": 30,
+       "probes": 2880,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-11",
+       "down_s": 60,
+       "probes": 2286,
+       "monitored": true,
+       "flagged": false
+      }
+     ],
+     "summary": {
+      "today": {
+       "start": "2026-12-11",
+       "end": "2026-12-11",
+       "days_total": 1,
+       "days_elapsed": 1,
+       "days_monitored": 1,
+       "allowed_s": 432,
+       "down_s": 60,
+       "used_pct": 13.9,
+       "uptime": 0.99912,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "7d": {
+       "start": "2026-12-05",
+       "end": "2026-12-11",
+       "days_total": 7,
+       "days_elapsed": 7,
+       "days_monitored": 5,
+       "allowed_s": 3024,
+       "down_s": 150,
+       "used_pct": 5.0,
+       "uptime": 0.9996,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "month": {
+       "start": "2026-12-01",
+       "end": "2026-12-31",
+       "days_total": 31,
+       "days_elapsed": 11,
+       "days_monitored": 5,
+       "allowed_s": 13392,
+       "down_s": 150,
+       "used_pct": 1.1,
+       "uptime": 0.9996,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "period": {
+       "start": "2026-12-07",
+       "end": "2027-03-06",
+       "days_total": 90,
+       "days_elapsed": 5,
+       "days_monitored": 5,
+       "allowed_s": 38880,
+       "down_s": 150,
+       "used_pct": 0.4,
+       "uptime": 0.9996,
+       "flagged_days": 0,
+       "status": "within"
+      }
+     }
+    },
+    {
+     "name": "wss",
+     "kind": "wss",
+     "url": "wss://wss.vicky.gl1infra.online",
+     "stage": "Listed",
+     "uptime_7d": 0.99976,
+     "uptime_30d": 0.99976,
+     "monitored_days": 3,
+     "flagged_days_30d": 0,
+     "avg_ms_24h": 72,
+     "last": {
+      "ts": 1797015747,
+      "state": "stale",
+      "ms": 79,
+      "height": null,
+      "error": null
+     },
+     "days": [
+      {
+       "day": "2026-11-12",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-13",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-14",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-15",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-16",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-17",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-18",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-19",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-20",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-21",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-22",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-23",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-24",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-25",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-26",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-27",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-28",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-29",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-30",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-01",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-02",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-03",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-04",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-05",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-06",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-07",
+       "down_s": 0,
+       "probes": 1559,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-08",
+       "down_s": 0,
+       "probes": 2880,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-09",
+       "down_s": 30,
+       "probes": 2881,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-10",
+       "down_s": 30,
+       "probes": 2880,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-11",
+       "down_s": 30,
+       "probes": 2286,
+       "monitored": true,
+       "flagged": false
+      }
+     ],
+     "summary": {
+      "today": {
+       "start": "2026-12-11",
+       "end": "2026-12-11",
+       "days_total": 1,
+       "days_elapsed": 1,
+       "days_monitored": 1,
+       "allowed_s": 432,
+       "down_s": 30,
+       "used_pct": 6.9,
+       "uptime": 0.99956,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "7d": {
+       "start": "2026-12-05",
+       "end": "2026-12-11",
+       "days_total": 7,
+       "days_elapsed": 7,
+       "days_monitored": 5,
+       "allowed_s": 3024,
+       "down_s": 90,
+       "used_pct": 3.0,
+       "uptime": 0.99976,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "month": {
+       "start": "2026-12-01",
+       "end": "2026-12-31",
+       "days_total": 31,
+       "days_elapsed": 11,
+       "days_monitored": 5,
+       "allowed_s": 13392,
+       "down_s": 90,
+       "used_pct": 0.7,
+       "uptime": 0.99976,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "period": {
+       "start": "2026-12-07",
+       "end": "2027-03-06",
+       "days_total": 90,
+       "days_elapsed": 5,
+       "days_monitored": 5,
+       "allowed_s": 38880,
+       "down_s": 90,
+       "used_pct": 0.2,
+       "uptime": 0.99976,
+       "flagged_days": 0,
+       "status": "within"
+      }
+     }
+    },
+    {
+     "name": "grpc",
+     "kind": "grpc",
+     "url": "https://grpc.vicky.gl1infra.online",
+     "stage": "Listed",
+     "uptime_7d": 0.99968,
+     "uptime_30d": 0.99968,
+     "monitored_days": 3,
+     "flagged_days_30d": 0,
+     "avg_ms_24h": 67,
+     "last": {
+      "ts": 1797015747,
+      "state": "stale",
+      "ms": 91,
+      "height": null,
+      "error": null
+     },
+     "days": [
+      {
+       "day": "2026-11-12",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-13",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-14",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-15",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-16",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-17",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-18",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-19",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-20",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-21",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-22",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-23",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-24",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-25",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-26",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-27",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-28",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-29",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-30",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-01",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-02",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-03",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-04",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-05",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-06",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-07",
+       "down_s": 30,
+       "probes": 1559,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-08",
+       "down_s": 0,
+       "probes": 2880,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-09",
+       "down_s": 30,
+       "probes": 2881,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-10",
+       "down_s": 30,
+       "probes": 2880,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-11",
+       "down_s": 30,
+       "probes": 2286,
+       "monitored": true,
+       "flagged": false
+      }
+     ],
+     "summary": {
+      "today": {
+       "start": "2026-12-11",
+       "end": "2026-12-11",
+       "days_total": 1,
+       "days_elapsed": 1,
+       "days_monitored": 1,
+       "allowed_s": 432,
+       "down_s": 30,
+       "used_pct": 6.9,
+       "uptime": 0.99956,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "7d": {
+       "start": "2026-12-05",
+       "end": "2026-12-11",
+       "days_total": 7,
+       "days_elapsed": 7,
+       "days_monitored": 5,
+       "allowed_s": 3024,
+       "down_s": 120,
+       "used_pct": 4.0,
+       "uptime": 0.99968,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "month": {
+       "start": "2026-12-01",
+       "end": "2026-12-31",
+       "days_total": 31,
+       "days_elapsed": 11,
+       "days_monitored": 5,
+       "allowed_s": 13392,
+       "down_s": 120,
+       "used_pct": 0.9,
+       "uptime": 0.99968,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "period": {
+       "start": "2026-12-07",
+       "end": "2027-03-06",
+       "days_total": 90,
+       "days_elapsed": 5,
+       "days_monitored": 5,
+       "allowed_s": 38880,
+       "down_s": 120,
+       "used_pct": 0.3,
+       "uptime": 0.99968,
+       "flagged_days": 0,
+       "status": "within"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "node": "evm.genesisl1.firsttensor.com",
+   "group": "observed",
+   "stage": "Listed",
+   "summary": {
+    "today": {
+     "start": "2026-12-11",
+     "end": "2026-12-11",
+     "days_total": 1,
+     "days_elapsed": 1,
+     "days_monitored": 1,
+     "allowed_s": 432,
+     "down_s": 0,
+     "used_pct": 0.0,
+     "uptime": 1.0,
+     "flagged_days": 0,
+     "status": "within"
+    },
+    "7d": {
+     "start": "2026-12-05",
+     "end": "2026-12-11",
+     "days_total": 7,
+     "days_elapsed": 7,
+     "days_monitored": 5,
+     "allowed_s": 3024,
+     "down_s": 30,
+     "used_pct": 1.0,
+     "uptime": 0.99992,
+     "flagged_days": 0,
+     "status": "within"
+    },
+    "month": {
+     "start": "2026-12-01",
+     "end": "2026-12-31",
+     "days_total": 31,
+     "days_elapsed": 11,
+     "days_monitored": 5,
+     "allowed_s": 13392,
+     "down_s": 30,
+     "used_pct": 0.2,
+     "uptime": 0.99992,
+     "flagged_days": 0,
+     "status": "within"
+    },
+    "period": {
+     "start": "2026-12-07",
+     "end": "2027-03-06",
+     "days_total": 90,
+     "days_elapsed": 5,
+     "days_monitored": 5,
+     "allowed_s": 38880,
+     "down_s": 30,
+     "used_pct": 0.1,
+     "uptime": 0.99992,
+     "flagged_days": 0,
+     "status": "within"
+    }
+   },
+   "endpoints": [
+    {
+     "name": "evm",
+     "kind": "evm",
+     "url": "https://evm.genesisl1.firsttensor.com",
+     "stage": "Listed",
+     "uptime_7d": 0.99992,
+     "uptime_30d": 0.99992,
+     "monitored_days": 3,
+     "flagged_days_30d": 0,
+     "avg_ms_24h": 343,
+     "last": {
+      "ts": 1797015747,
+      "state": "stale",
+      "ms": 635,
+      "height": 14193752,
+      "error": null
+     },
+     "days": [
+      {
+       "day": "2026-11-12",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-13",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-14",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-15",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-16",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-17",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-18",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-19",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-20",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-21",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-22",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-23",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-24",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-25",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-26",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-27",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-28",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-29",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-30",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-01",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-02",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-03",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-04",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-05",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-06",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-07",
+       "down_s": 0,
+       "probes": 1495,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-08",
+       "down_s": 0,
+       "probes": 2880,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-09",
+       "down_s": 0,
+       "probes": 2881,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-10",
+       "down_s": 30,
+       "probes": 2880,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-11",
+       "down_s": 0,
+       "probes": 2286,
+       "monitored": true,
+       "flagged": false
+      }
+     ],
+     "summary": {
+      "today": {
+       "start": "2026-12-11",
+       "end": "2026-12-11",
+       "days_total": 1,
+       "days_elapsed": 1,
+       "days_monitored": 1,
+       "allowed_s": 432,
+       "down_s": 0,
+       "used_pct": 0.0,
+       "uptime": 1.0,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "7d": {
+       "start": "2026-12-05",
+       "end": "2026-12-11",
+       "days_total": 7,
+       "days_elapsed": 7,
+       "days_monitored": 5,
+       "allowed_s": 3024,
+       "down_s": 30,
+       "used_pct": 1.0,
+       "uptime": 0.99992,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "month": {
+       "start": "2026-12-01",
+       "end": "2026-12-31",
+       "days_total": 31,
+       "days_elapsed": 11,
+       "days_monitored": 5,
+       "allowed_s": 13392,
+       "down_s": 30,
+       "used_pct": 0.2,
+       "uptime": 0.99992,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "period": {
+       "start": "2026-12-07",
+       "end": "2027-03-06",
+       "days_total": 90,
+       "days_elapsed": 5,
+       "days_monitored": 5,
+       "allowed_s": 38880,
+       "down_s": 30,
+       "used_pct": 0.1,
+       "uptime": 0.99992,
+       "flagged_days": 0,
+       "status": "within"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "node": "genesisl1.evm.utsa.tech",
+   "group": "observed",
+   "stage": "Listed",
+   "summary": {
+    "today": {
+     "start": "2026-12-11",
+     "end": "2026-12-11",
+     "days_total": 1,
+     "days_elapsed": 1,
+     "days_monitored": 1,
+     "allowed_s": 432,
+     "down_s": 0,
+     "used_pct": 0.0,
+     "uptime": 1.0,
+     "flagged_days": 0,
+     "status": "within"
+    },
+    "7d": {
+     "start": "2026-12-05",
+     "end": "2026-12-11",
+     "days_total": 7,
+     "days_elapsed": 7,
+     "days_monitored": 5,
+     "allowed_s": 3024,
+     "down_s": 0,
+     "used_pct": 0.0,
+     "uptime": 1.0,
+     "flagged_days": 0,
+     "status": "within"
+    },
+    "month": {
+     "start": "2026-12-01",
+     "end": "2026-12-31",
+     "days_total": 31,
+     "days_elapsed": 11,
+     "days_monitored": 5,
+     "allowed_s": 13392,
+     "down_s": 0,
+     "used_pct": 0.0,
+     "uptime": 1.0,
+     "flagged_days": 0,
+     "status": "within"
+    },
+    "period": {
+     "start": "2026-12-07",
+     "end": "2027-03-06",
+     "days_total": 90,
+     "days_elapsed": 5,
+     "days_monitored": 5,
+     "allowed_s": 38880,
+     "down_s": 0,
+     "used_pct": 0.0,
+     "uptime": 1.0,
+     "flagged_days": 0,
+     "status": "within"
+    }
+   },
+   "endpoints": [
+    {
+     "name": "evm",
+     "kind": "evm",
+     "url": "https://genesisl1.evm.utsa.tech",
+     "stage": "Listed",
+     "uptime_7d": 1.0,
+     "uptime_30d": 1.0,
+     "monitored_days": 3,
+     "flagged_days_30d": 0,
+     "avg_ms_24h": 402,
+     "last": {
+      "ts": 1797015747,
+      "state": "stale",
+      "ms": 694,
+      "height": 14193752,
+      "error": null
+     },
+     "days": [
+      {
+       "day": "2026-11-12",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-13",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-14",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-15",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-16",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-17",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-18",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-19",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-20",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-21",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-22",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-23",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-24",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-25",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-26",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-27",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-28",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-29",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-30",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-01",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-02",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-03",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-04",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-05",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-06",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-07",
+       "down_s": 0,
+       "probes": 1495,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-08",
+       "down_s": 0,
+       "probes": 2880,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-09",
+       "down_s": 0,
+       "probes": 2881,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-10",
+       "down_s": 0,
+       "probes": 2880,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-11",
+       "down_s": 0,
+       "probes": 2286,
+       "monitored": true,
+       "flagged": false
+      }
+     ],
+     "summary": {
+      "today": {
+       "start": "2026-12-11",
+       "end": "2026-12-11",
+       "days_total": 1,
+       "days_elapsed": 1,
+       "days_monitored": 1,
+       "allowed_s": 432,
+       "down_s": 0,
+       "used_pct": 0.0,
+       "uptime": 1.0,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "7d": {
+       "start": "2026-12-05",
+       "end": "2026-12-11",
+       "days_total": 7,
+       "days_elapsed": 7,
+       "days_monitored": 5,
+       "allowed_s": 3024,
+       "down_s": 0,
+       "used_pct": 0.0,
+       "uptime": 1.0,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "month": {
+       "start": "2026-12-01",
+       "end": "2026-12-31",
+       "days_total": 31,
+       "days_elapsed": 11,
+       "days_monitored": 5,
+       "allowed_s": 13392,
+       "down_s": 0,
+       "used_pct": 0.0,
+       "uptime": 1.0,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "period": {
+       "start": "2026-12-07",
+       "end": "2027-03-06",
+       "days_total": 90,
+       "days_elapsed": 5,
+       "days_monitored": 5,
+       "allowed_s": 38880,
+       "down_s": 0,
+       "used_pct": 0.0,
+       "uptime": 1.0,
+       "flagged_days": 0,
+       "status": "within"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "node": "api.lcserve.net",
+   "group": "observed",
+   "stage": "Listed",
+   "summary": {
+    "today": {
+     "start": "2026-12-11",
+     "end": "2026-12-11",
+     "days_total": 1,
+     "days_elapsed": 1,
+     "days_monitored": 1,
+     "allowed_s": 432,
+     "down_s": 0,
+     "used_pct": 0.0,
+     "uptime": 1.0,
+     "flagged_days": 0,
+     "status": "within"
+    },
+    "7d": {
+     "start": "2026-12-05",
+     "end": "2026-12-11",
+     "days_total": 7,
+     "days_elapsed": 7,
+     "days_monitored": 5,
+     "allowed_s": 3024,
+     "down_s": 1290,
+     "used_pct": 42.7,
+     "uptime": 0.99656,
+     "flagged_days": 1,
+     "status": "within"
+    },
+    "month": {
+     "start": "2026-12-01",
+     "end": "2026-12-31",
+     "days_total": 31,
+     "days_elapsed": 11,
+     "days_monitored": 5,
+     "allowed_s": 13392,
+     "down_s": 1290,
+     "used_pct": 9.6,
+     "uptime": 0.99656,
+     "flagged_days": 1,
+     "status": "within"
+    },
+    "period": {
+     "start": "2026-12-07",
+     "end": "2027-03-06",
+     "days_total": 90,
+     "days_elapsed": 5,
+     "days_monitored": 5,
+     "allowed_s": 38880,
+     "down_s": 1290,
+     "used_pct": 3.3,
+     "uptime": 0.99656,
+     "flagged_days": 1,
+     "status": "within"
+    }
+   },
+   "endpoints": [
+    {
+     "name": "evm",
+     "kind": "evm",
+     "url": "https://api.lcserve.net",
+     "stage": "Listed",
+     "uptime_7d": 0.99656,
+     "uptime_30d": 0.99656,
+     "monitored_days": 3,
+     "flagged_days_30d": 1,
+     "avg_ms_24h": 379,
+     "last": {
+      "ts": 1797015747,
+      "state": "stale",
+      "ms": 686,
+      "height": 14193752,
+      "error": null
+     },
+     "days": [
+      {
+       "day": "2026-11-12",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-13",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-14",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-15",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-16",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-17",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-18",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-19",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-20",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-21",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-22",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-23",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-24",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-25",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-26",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-27",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-28",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-29",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-30",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-01",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-02",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-03",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-04",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-05",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-06",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-07",
+       "down_s": 0,
+       "probes": 1495,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-08",
+       "down_s": 1290,
+       "probes": 2880,
+       "monitored": true,
+       "flagged": true
+      },
+      {
+       "day": "2026-12-09",
+       "down_s": 0,
+       "probes": 2881,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-10",
+       "down_s": 0,
+       "probes": 2880,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-11",
+       "down_s": 0,
+       "probes": 2286,
+       "monitored": true,
+       "flagged": false
+      }
+     ],
+     "summary": {
+      "today": {
+       "start": "2026-12-11",
+       "end": "2026-12-11",
+       "days_total": 1,
+       "days_elapsed": 1,
+       "days_monitored": 1,
+       "allowed_s": 432,
+       "down_s": 0,
+       "used_pct": 0.0,
+       "uptime": 1.0,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "7d": {
+       "start": "2026-12-05",
+       "end": "2026-12-11",
+       "days_total": 7,
+       "days_elapsed": 7,
+       "days_monitored": 5,
+       "allowed_s": 3024,
+       "down_s": 1290,
+       "used_pct": 42.7,
+       "uptime": 0.99656,
+       "flagged_days": 1,
+       "status": "within"
+      },
+      "month": {
+       "start": "2026-12-01",
+       "end": "2026-12-31",
+       "days_total": 31,
+       "days_elapsed": 11,
+       "days_monitored": 5,
+       "allowed_s": 13392,
+       "down_s": 1290,
+       "used_pct": 9.6,
+       "uptime": 0.99656,
+       "flagged_days": 1,
+       "status": "within"
+      },
+      "period": {
+       "start": "2026-12-07",
+       "end": "2027-03-06",
+       "days_total": 90,
+       "days_elapsed": 5,
+       "days_monitored": 5,
+       "allowed_s": 38880,
+       "down_s": 1290,
+       "used_pct": 3.3,
+       "uptime": 0.99656,
+       "flagged_days": 1,
+       "status": "within"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "node": "api.lcserve.org",
+   "group": "observed",
+   "stage": "Listed",
+   "summary": {
+    "today": {
+     "start": "2026-12-11",
+     "end": "2026-12-11",
+     "days_total": 1,
+     "days_elapsed": 1,
+     "days_monitored": 1,
+     "allowed_s": 432,
+     "down_s": 0,
+     "used_pct": 0.0,
+     "uptime": 1.0,
+     "flagged_days": 0,
+     "status": "within"
+    },
+    "7d": {
+     "start": "2026-12-05",
+     "end": "2026-12-11",
+     "days_total": 7,
+     "days_elapsed": 7,
+     "days_monitored": 5,
+     "allowed_s": 3024,
+     "down_s": 270,
+     "used_pct": 8.9,
+     "uptime": 0.99928,
+     "flagged_days": 0,
+     "status": "within"
+    },
+    "month": {
+     "start": "2026-12-01",
+     "end": "2026-12-31",
+     "days_total": 31,
+     "days_elapsed": 11,
+     "days_monitored": 5,
+     "allowed_s": 13392,
+     "down_s": 270,
+     "used_pct": 2.0,
+     "uptime": 0.99928,
+     "flagged_days": 0,
+     "status": "within"
+    },
+    "period": {
+     "start": "2026-12-07",
+     "end": "2027-03-06",
+     "days_total": 90,
+     "days_elapsed": 5,
+     "days_monitored": 5,
+     "allowed_s": 38880,
+     "down_s": 270,
+     "used_pct": 0.7,
+     "uptime": 0.99928,
+     "flagged_days": 0,
+     "status": "within"
+    }
+   },
+   "endpoints": [
+    {
+     "name": "evm",
+     "kind": "evm",
+     "url": "https://api.lcserve.org",
+     "stage": "Listed",
+     "uptime_7d": 0.99928,
+     "uptime_30d": 0.99928,
+     "monitored_days": 3,
+     "flagged_days_30d": 0,
+     "avg_ms_24h": 459,
+     "last": {
+      "ts": 1797015747,
+      "state": "stale",
+      "ms": 856,
+      "height": 14193752,
+      "error": null
+     },
+     "days": [
+      {
+       "day": "2026-11-12",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-13",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-14",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-15",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-16",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-17",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-18",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-19",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-20",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-21",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-22",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-23",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-24",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-25",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-26",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-27",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-28",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-29",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-30",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-01",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-02",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-03",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-04",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-05",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-06",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-07",
+       "down_s": 0,
+       "probes": 1495,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-08",
+       "down_s": 270,
+       "probes": 2880,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-09",
+       "down_s": 0,
+       "probes": 2881,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-10",
+       "down_s": 0,
+       "probes": 2880,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-11",
+       "down_s": 0,
+       "probes": 2286,
+       "monitored": true,
+       "flagged": false
+      }
+     ],
+     "summary": {
+      "today": {
+       "start": "2026-12-11",
+       "end": "2026-12-11",
+       "days_total": 1,
+       "days_elapsed": 1,
+       "days_monitored": 1,
+       "allowed_s": 432,
+       "down_s": 0,
+       "used_pct": 0.0,
+       "uptime": 1.0,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "7d": {
+       "start": "2026-12-05",
+       "end": "2026-12-11",
+       "days_total": 7,
+       "days_elapsed": 7,
+       "days_monitored": 5,
+       "allowed_s": 3024,
+       "down_s": 270,
+       "used_pct": 8.9,
+       "uptime": 0.99928,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "month": {
+       "start": "2026-12-01",
+       "end": "2026-12-31",
+       "days_total": 31,
+       "days_elapsed": 11,
+       "days_monitored": 5,
+       "allowed_s": 13392,
+       "down_s": 270,
+       "used_pct": 2.0,
+       "uptime": 0.99928,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "period": {
+       "start": "2026-12-07",
+       "end": "2027-03-06",
+       "days_total": 90,
+       "days_elapsed": 5,
+       "days_monitored": 5,
+       "allowed_s": 38880,
+       "down_s": 270,
+       "used_pct": 0.7,
+       "uptime": 0.99928,
+       "flagged_days": 0,
+       "status": "within"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "node": "rpc.genesisl1.org",
+   "group": "observed",
+   "stage": "Listed",
+   "summary": {
+    "today": {
+     "start": "2026-12-11",
+     "end": "2026-12-11",
+     "days_total": 1,
+     "days_elapsed": 1,
+     "days_monitored": 1,
+     "allowed_s": 432,
+     "down_s": 0,
+     "used_pct": 0.0,
+     "uptime": 1.0,
+     "flagged_days": 0,
+     "status": "within"
+    },
+    "7d": {
+     "start": "2026-12-05",
+     "end": "2026-12-11",
+     "days_total": 7,
+     "days_elapsed": 7,
+     "days_monitored": 5,
+     "allowed_s": 3024,
+     "down_s": 0,
+     "used_pct": 0.0,
+     "uptime": 1.0,
+     "flagged_days": 0,
+     "status": "within"
+    },
+    "month": {
+     "start": "2026-12-01",
+     "end": "2026-12-31",
+     "days_total": 31,
+     "days_elapsed": 11,
+     "days_monitored": 5,
+     "allowed_s": 13392,
+     "down_s": 0,
+     "used_pct": 0.0,
+     "uptime": 1.0,
+     "flagged_days": 0,
+     "status": "within"
+    },
+    "period": {
+     "start": "2026-12-07",
+     "end": "2027-03-06",
+     "days_total": 90,
+     "days_elapsed": 5,
+     "days_monitored": 5,
+     "allowed_s": 38880,
+     "down_s": 0,
+     "used_pct": 0.0,
+     "uptime": 1.0,
+     "flagged_days": 0,
+     "status": "within"
+    }
+   },
+   "endpoints": [
+    {
+     "name": "evm",
+     "kind": "evm",
+     "url": "https://rpc.genesisl1.org",
+     "stage": "Listed",
+     "uptime_7d": 1.0,
+     "uptime_30d": 1.0,
+     "monitored_days": 3,
+     "flagged_days_30d": 0,
+     "avg_ms_24h": 453,
+     "last": {
+      "ts": 1797015747,
+      "state": "stale",
+      "ms": 677,
+      "height": 14193752,
+      "error": null
+     },
+     "days": [
+      {
+       "day": "2026-11-12",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-13",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-14",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-15",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-16",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-17",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-18",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-19",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-20",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-21",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-22",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-23",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-24",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-25",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-26",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-27",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-28",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-29",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-11-30",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-01",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-02",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-03",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-04",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-05",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-06",
+       "down_s": null,
+       "probes": 0,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-07",
+       "down_s": 0,
+       "probes": 1495,
+       "monitored": false,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-08",
+       "down_s": 0,
+       "probes": 2880,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-09",
+       "down_s": 0,
+       "probes": 2881,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-10",
+       "down_s": 0,
+       "probes": 2880,
+       "monitored": true,
+       "flagged": false
+      },
+      {
+       "day": "2026-12-11",
+       "down_s": 0,
+       "probes": 2286,
+       "monitored": true,
+       "flagged": false
+      }
+     ],
+     "summary": {
+      "today": {
+       "start": "2026-12-11",
+       "end": "2026-12-11",
+       "days_total": 1,
+       "days_elapsed": 1,
+       "days_monitored": 1,
+       "allowed_s": 432,
+       "down_s": 0,
+       "used_pct": 0.0,
+       "uptime": 1.0,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "7d": {
+       "start": "2026-12-05",
+       "end": "2026-12-11",
+       "days_total": 7,
+       "days_elapsed": 7,
+       "days_monitored": 5,
+       "allowed_s": 3024,
+       "down_s": 0,
+       "used_pct": 0.0,
+       "uptime": 1.0,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "month": {
+       "start": "2026-12-01",
+       "end": "2026-12-31",
+       "days_total": 31,
+       "days_elapsed": 11,
+       "days_monitored": 5,
+       "allowed_s": 13392,
+       "down_s": 0,
+       "used_pct": 0.0,
+       "uptime": 1.0,
+       "flagged_days": 0,
+       "status": "within"
+      },
+      "period": {
+       "start": "2026-12-07",
+       "end": "2027-03-06",
+       "days_total": 90,
+       "days_elapsed": 5,
+       "days_monitored": 5,
+       "allowed_s": 38880,
+       "down_s": 0,
+       "used_pct": 0.0,
+       "uptime": 1.0,
+       "flagged_days": 0,
+       "status": "within"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}
