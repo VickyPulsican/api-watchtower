@@ -19,15 +19,17 @@ Commands:
     api_watchtower.py report --day 2026-10-05
     api_watchtower.py export --endpoints own.json --observe observed.json --out web/status.json
 
-Observer mode: --observe FILE lists OTHER operators' public endpoints (same format as
---endpoints). They are probed (default every 30 s) and RECORDED only: no Telegram alerts,
-no budget messages. `export` turns everything recorded into status.json for web/index.html.
+Observer mode: --observe FILE and/or --observe-url URL list OTHER operators' public endpoints (same
+format as --endpoints; the URL is re-read every 10 minutes, so adding an operator needs no restart).
+They are probed (default every 30 s) and RECORDED only: no Telegram alerts, no budget messages.
+`export` turns everything recorded into status.json for the pages in web/.
 
 Telegram (optional, otherwise alerts print to stdout):
     export GL1_TG_TOKEN=...   GL1_TG_CHAT=...
 """
 import argparse
 import base64
+import ipaddress
 import json
 import os
 import socket
@@ -45,7 +47,7 @@ from datetime import datetime, timezone
 FAIL, OK, THROTTLED = 0, 1, 2
 LEVELS = (25, 50, 75, 90, 100)  # % of daily budget used that trigger an alert
 MONTH_LEVELS = (50, 75, 90, 100)  # % of the monthly allowance used that trigger an alert
-UA = "api-watchtower/1.2"
+UA = "api-watchtower/1.3"
 RETENTION_DAYS = 130  # enough for a 3-month period plus margin
 PERIOD_LEVELS = (25, 50, 75, 90, 100)  # % of the period allowance that trigger an alert
 MIN_COVER = 20 * 3600  # a day only counts (as good or flagged) when we monitored at least 20 h of it
@@ -557,13 +559,83 @@ def cycle(db, eps, args, mem, now, observed=()):
     return out
 
 
+# ---------------------------------------------------------- observed list
+KINDS = ("evm", "comet", "lcd", "wss", "grpc")
+MAX_OBSERVED = 300
+
+
+def host_is_public(host):
+    """False for loopback, private, link-local and other non-public addresses (a listed URL must never
+    make this machine probe its own network)."""
+    for _fam, _t, _p, _c, sa in socket.getaddrinfo(host, None):
+        ip = ipaddress.ip_address(sa[0])
+        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast:
+            return False
+    return True
+
+
+def valid_rows(rows, public_only=False):
+    """Keep well-formed [node, name, kind, url] rows, skip (and report) the rest."""
+    out = []
+    for r in list(rows)[:MAX_OBSERVED]:
+        try:
+            node, name, kind, url = [str(x).strip() for x in r]
+            u = urllib.parse.urlparse(url)
+            ok = (node and name and "/" not in node + name and kind in KINDS and u.hostname
+                  and u.scheme in ("http", "https", "ws", "wss"))
+            if not ok:
+                raise ValueError("bad row")
+            if public_only and not host_is_public(u.hostname):
+                raise ValueError("host is not public")
+            out.append((node, name, kind, url))
+        except Exception as e:
+            print(f"observed list: skipped {str(r)[:80]} ({e})", file=sys.stderr, flush=True)
+    return out
+
+
+def load_observed(args, own=()):
+    """Other operators' endpoints: the --observe file plus the public list at --observe-url.
+    If the URL cannot be fetched, the last good copy (next to the database) is used."""
+    rows = []
+    if args.observe:
+        rows += valid_rows(json.load(open(args.observe)))
+    if args.observe_url:
+        cache = args.db + ".observed.json"
+        try:
+            with urllib.request.urlopen(urllib.request.Request(args.observe_url, headers={"User-Agent": UA}),
+                                        timeout=15) as r:
+                data = json.loads(r.read(1_000_000))
+            got = valid_rows(data, public_only=not args.allow_private_hosts)
+            with open(cache, "w") as f:
+                json.dump(got, f)
+        except Exception as e:
+            print(f"observed list: cannot fetch {args.observe_url} ({e}), using the last good copy",
+                  file=sys.stderr, flush=True)
+            try:
+                got = valid_rows(json.load(open(cache)), public_only=not args.allow_private_hosts)
+            except Exception:
+                got = []
+        rows += got
+    taken = {f"{e[0]}/{e[1]}" for e in own}
+    seen, out = set(), []
+    for e in rows:
+        k = f"{e[0]}/{e[1]}"
+        if k not in taken and k not in seen:
+            seen.add(k)
+            out.append(e)
+    return out
+
+
 def run(args, eps, observed=()):
     db = open_db(args.db)
     mem = {"hs": {}, "fails": {}}
+    last_load = time.time()
     while True:
         t0 = time.time()
         now = int(t0)
         flush_pending()
+        if (args.observe or args.observe_url) and not args.once and t0 - last_load >= args.reload_seconds:
+            observed, last_load = load_observed(args, eps), t0  # picks up added/removed operators
         outcomes = cycle(db, eps, args, mem, now, observed)
         if eps:
             for m in make_alerts(db, eps, args, mem, now, outcomes):
@@ -725,6 +797,10 @@ def main():
                    help="treat HTTP 503 as throttled (not downtime). Default counts it as downtime (safer).")
     p.add_argument("--endpoints", help="JSON file: [[node, name, kind, url], ...] your OWN endpoints (alerts + budget)")
     p.add_argument("--observe", help="JSON file, same format: OTHER operators' public endpoints (record only, no alerts)")
+    p.add_argument("--observe-url", help="URL of a public JSON list in the same format, re-read every "
+                   "--reload-seconds (added to --observe; hosts must be public)")
+    p.add_argument("--reload-seconds", type=int, default=600, help="how often run re-reads the observed list")
+    p.add_argument("--allow-private-hosts", action="store_true", help=argparse.SUPPRESS)
     p.add_argument("--observe-interval", type=int, default=30,
                    help="seconds between probes of observed endpoints (default 30, same as your own)")
     p.add_argument("--out", help="export: write status.json here (default: print)")
@@ -741,15 +817,16 @@ def main():
     p.add_argument("--period-start", help="YYYY-MM-DD start of the long period (default: first day with data)")
     p.add_argument("--history", action="store_true", help="report: list every day of the month so far")
     args = p.parse_args()
-    if not args.endpoints and not args.observe:
-        p.error("give --endpoints FILE (your own nodes) and/or --observe FILE (see the *.example.json files)")
+    if not args.endpoints and not args.observe and not args.observe_url:
+        p.error("give --endpoints FILE (your own nodes) and/or --observe FILE / --observe-url URL "
+                "(see the *.example.json files)")
     if args.cmd == "report" and not args.endpoints:
         p.error("report needs --endpoints FILE")
     eps = [tuple(e) for e in json.load(open(args.endpoints))] if args.endpoints else []
-    observed = [tuple(e) for e in json.load(open(args.observe))] if args.observe else []
+    observed = load_observed(args, eps)
     clash = {f"{e[0]}/{e[1]}" for e in eps} & {f"{e[0]}/{e[1]}" for e in observed}
     if clash:
-        p.error(f"same node/name in both files: {sorted(clash)[:3]}")
+        p.error(f"same node/name in both lists: {sorted(clash)[:3]}")
     if args.cmd == "run":
         run(args, eps, observed)
     elif args.cmd == "export":

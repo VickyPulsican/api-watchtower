@@ -179,21 +179,21 @@ Each row is `[node, name, kind, url]`, with `kind` one of `evm`, `comet`, `lcd`,
 Alerts and budgets are grouped by `node`. After editing the file run
 `sudo systemctl restart api-watchtower`.
 
-## Observer mode and public status page (v1.2)
+## Observer mode and public status page (v1.3)
 
 Besides your own nodes, the tool can watch **other operators' public endpoints** (for example the ones listed on Chainlist for chain 29) and publish what it measured.
 
-- `--observe observed.json` lists the other endpoints (same format as `--endpoints`, see `observed.example.json`).
+- `--observe observed.json` lists the other endpoints (same format as `--endpoints`, see `observed.example.json`). `--observe-url URL` reads the same kind of list from a public URL and re-reads it every 10 minutes, so a new operator needs no restart. This repository's own public list is `listed-endpoints.json`. Listed hosts must resolve to public addresses (loopback and private addresses are refused), and if the URL cannot be fetched the last good copy is used.
 - They are probed every 30 s by default (`--observe-interval`), the same 2 probes per minute as your own nodes, with one light request each (`eth_blockNumber`, `/status`, ...).
 - Observed endpoints are **record only**: no Telegram alerts, no budget messages. Alerts stay for your own nodes.
-- `export` turns the recorded data into `status.json`; `web/index.html` shows it (Chainlist-style table, 30-day bars, stage badge).
+- `export` turns the recorded data into `status.json`; the pages in `web/` show it: **Summary** (`index.html`, the budget table) and **Endpoints** (`endpoints.html`, 30-day bars, stage badge, age of the last probe).
 
 ```
-python3 api_watchtower.py run    --endpoints endpoints.json --observe observed.json
-python3 api_watchtower.py export --endpoints endpoints.json --observe observed.json --out web/status.json
+python3 api_watchtower.py run    --endpoints endpoints.json --observe-url https://raw.githubusercontent.com/VickyPulsican/api-watchtower/main/listed-endpoints.json
+python3 api_watchtower.py export --endpoints endpoints.json --observe-url https://raw.githubusercontent.com/VickyPulsican/api-watchtower/main/listed-endpoints.json --out web/status.json
 ```
 
-Run `export` every 10 minutes (cron or a systemd timer; probing never stops in between, the page only shows data up to the last export, and each endpoint shows how old its last probe is) and serve the `web/` folder from any static host (GitHub Pages, nginx, ...). `--probe-name` sets the label shown for this probe.
+Run `export` every 10 minutes (cron or a systemd timer; probing never stops in between, the page only shows data up to the last export, and each endpoint shows how old its last probe is) and serve the `web/` folder from any static host (GitHub Pages, nginx, ...). `publish_pages.sh` pushes the pages to a `gh-pages` branch for GitHub Pages (needs a deploy key with write access). `--probe-name` sets the label shown for this probe.
 
 **Downtime budget summary.** `status.json` and the page judge every node (and every endpoint in the JSON) against its downtime allowance for four windows, all in UTC:
 
@@ -205,6 +205,10 @@ Run `export` every 10 minutes (cron or a systemd timer; probing never stops in b
 | Long period | the same share of 3 months (`--period-months`, `--period-start`) |
 
 Each cell shows downtime used, the allowance, the percentage used, how many days were monitored, and how many days were *flagged* (over the daily budget). Status is `within` or `exceeded`; a window with no recorded day says `no data`. As in the alert bot, a node's day is as bad as its worst endpoint that day, and time the monitor did not observe is not counted as downtime. For windows that are still running, `within` means "so far".
+
+### Add your endpoints (for operators)
+
+Open an issue with the form **Add, update or remove my endpoints**: operator name, your public endpoints (types `evm`, `comet`, `lcd`, `wss`, `grpc`), a contact, and the agreement that they are probed every 30 seconds and the results are published. To prove the endpoints are yours, put a file at `https://YOUR-HOST/.well-known/api-watchtower.txt` with the line `watchtower-owner=YOUR-GITHUB-NAME` and name the host in the issue. After a check, your endpoints are added to `listed-endpoints.json` and appear on the page within about 10 minutes. To be removed, open an issue with the same form; it is done the same day. Endpoints that were already public on Chainlist may be listed without a request, and are removed on request. Only public hosts are accepted.
 
 **Stages** (per endpoint, a node shows its lowest stage). A day counts only when at least 20 h of it were monitored. A day is *flagged* when its downtime is above the budget (0.5% by default, `--threshold`).
 

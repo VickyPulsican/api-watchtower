@@ -1,0 +1,20 @@
+:root{--bg:#fff;--fg:#1a1a1a;--mut:#666;--line:#e3e3e3;--ok:#1a7f37;--warn:#b7791f;--bad:#c62828;--card:#fafafa}
+@media(prefers-color-scheme:dark){:root{--bg:#121212;--fg:#eee;--mut:#9a9a9a;--line:#2c2c2c;--ok:#4cc16b;--warn:#e0a82e;--bad:#ef6b6b;--card:#1b1b1b}}
+body{font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg);margin:0;padding:20px;max-width:1000px;margin-inline:auto}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:18px 0 4px}.mut{color:var(--mut);font-size:13px}
+nav{display:flex;gap:16px;margin:10px 0;border-bottom:1px solid var(--line)}
+nav a{color:var(--mut);text-decoration:none;padding:6px 2px}nav a.on{color:var(--fg);border-bottom:2px solid var(--fg)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+button{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 12px;cursor:pointer}
+button.on{border-color:var(--fg);font-weight:600}
+.node{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:12px 14px;margin:10px 0}
+.head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.badge{font-size:12px;padding:2px 8px;border-radius:10px;border:1px solid var(--line)}
+.Preferred{color:var(--ok);border-color:var(--ok)}.Reliable{color:var(--ok)}.Verified{color:var(--warn)}.Listed{color:var(--mut)}
+.ep{display:grid;grid-template-columns:90px 120px 90px 90px 110px 1fr;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
+.up,.within{color:var(--ok)}.down,.exceeded{color:var(--bad)}.stale,.throttled,.unknown{color:var(--warn)}.nodata{color:var(--mut)}
+.days{display:flex;gap:2px;height:18px;align-items:flex-end}
+.d{flex:1;min-width:3px;border-radius:1px;background:var(--ok)}.d.f{background:var(--bad)}.d.n{background:var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 14px}
+th,td{text-align:left;padding:6px 8px;border-top:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:500}
+@media(max-width:640px){.ep{grid-template-columns:1fr 1fr}.days{grid-column:1/-1}}
