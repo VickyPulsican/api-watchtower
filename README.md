@@ -8,6 +8,17 @@ allowance is left.
 Python 3.8+, standard library only (`curl` is used for the gRPC probe). It opens no port
 and needs no account except a Telegram bot for alerts.
 
+## Two ways to use it
+
+1. **Personal monitoring for your own nodes (the main use).** Any API provider can run it
+   on a small server to watch their own endpoints, keep their own uptime record and get
+   Telegram alerts and a daily summary. This is what *Install* and *Alerts* below describe.
+2. **Public status page (optional).** The same tool can also watch other operators' public
+   endpoints (record only, no alerts) and publish a summary page. See *Observer mode and
+   public status page*.
+
+You can use only the first one and ignore the second.
+
 ## What it does
 
 1. **Probes.** Every 30 seconds it sends one real request to each endpoint you list
