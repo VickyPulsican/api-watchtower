@@ -1,0 +1,5 @@
+[
+  ["Operator-A", "evm", "evm", "https://evm.operator-a.example"],
+  ["Operator-B", "evm", "evm", "https://rpc.operator-b.example"],
+  ["Operator-B", "lcd", "lcd", "https://api.operator-b.example"]
+]

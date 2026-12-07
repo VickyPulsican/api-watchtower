@@ -179,6 +179,33 @@ Each row is `[node, name, kind, url]`, with `kind` one of `evm`, `comet`, `lcd`,
 Alerts and budgets are grouped by `node`. After editing the file run
 `sudo systemctl restart api-watchtower`.
 
+## Observer mode and public status page (v1.1)
+
+Besides your own nodes, the tool can watch **other operators' public endpoints** (for example the ones listed on Chainlist for chain 29) and publish what it measured.
+
+- `--observe observed.json` lists the other endpoints (same format as `--endpoints`, see `observed.example.json`).
+- They are probed every 60 s by default (`--observe-interval`), gentler than your own nodes, with one light request each (`eth_blockNumber`, `/status`, ...).
+- Observed endpoints are **record only**: no Telegram alerts, no budget messages. Alerts stay for your own nodes.
+- `export` turns the recorded data into `status.json`; `web/index.html` shows it (Chainlist-style table, 30-day bars, stage badge).
+
+```
+python3 api_watchtower.py run    --endpoints endpoints.json --observe observed.json
+python3 api_watchtower.py export --endpoints endpoints.json --observe observed.json --out web/status.json
+```
+
+Run `export` every 10 minutes (cron or a systemd timer) and serve the `web/` folder from any static host (GitHub Pages, nginx, ...). `--probe-name` sets the label shown for this probe.
+
+**Stages** (per endpoint, a node shows its lowest stage). A day counts only when at least 20 h of it were monitored. A day is *flagged* when its downtime is above the budget (0.5% by default, `--threshold`).
+
+| Stage | Rule |
+|---|---|
+| Listed | seen, fewer than 7 monitored days |
+| Verified | at least 7 monitored days |
+| Reliable | at least 14 monitored days, 30-day uptime at least 99%, no flagged day in the last 7 days |
+| Preferred | at least 28 monitored days, 30-day uptime at least 99.9%, no flagged day in the last 30 days |
+
+Be fair when you publish other people's numbers: say how you measure (this README), keep the raw data, probe lightly, and treat one probe location as one opinion. A second independent probe running the same tool makes the result stronger.
+
 ## Reports
 
 ```bash

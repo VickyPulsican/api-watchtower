@@ -17,6 +17,11 @@ Commands:
     api_watchtower.py report --endpoints endpoints.json   # today's table + month-to-date
     api_watchtower.py report --history  # ... plus every day of the month so far
     api_watchtower.py report --day 2026-10-05
+    api_watchtower.py export --endpoints own.json --observe observed.json --out web/status.json
+
+Observer mode: --observe FILE lists OTHER operators' public endpoints (same format as
+--endpoints). They are probed (default every 60 s) and RECORDED only: no Telegram alerts,
+no budget messages. `export` turns everything recorded into status.json for web/index.html.
 
 Telegram (optional, otherwise alerts print to stdout):
     export GL1_TG_TOKEN=...   GL1_TG_CHAT=...
@@ -40,9 +45,11 @@ from datetime import datetime, timezone
 FAIL, OK, THROTTLED = 0, 1, 2
 LEVELS = (25, 50, 75, 90, 100)  # % of daily budget used that trigger an alert
 MONTH_LEVELS = (50, 75, 90, 100)  # % of the monthly allowance used that trigger an alert
-UA = "api-watchtower/1.0"
+UA = "api-watchtower/1.1"
 RETENTION_DAYS = 130  # enough for a 3-month period plus margin
 PERIOD_LEVELS = (25, 50, 75, 90, 100)  # % of the period allowance that trigger an alert
+MIN_COVER = 20 * 3600  # a day only counts (as good or flagged) when we monitored at least 20 h of it
+STAGES = ("Listed", "Verified", "Reliable", "Preferred")
 
 
 # ------------------------------------------------------------------ probes
@@ -520,17 +527,25 @@ def make_alerts(db, eps, args, mem, now, outcomes):
 
 
 # --------------------------------------------------------------- main loop
-def cycle(db, eps, args, mem, now):
+def cycle(db, eps, args, mem, now, observed=()):
+    """Probe own endpoints every cycle and observed ones every `observe_every` cycles.
+    Returns outcomes for OWN endpoints only: observed ones are recorded, never alerted."""
+    n = mem["n"] = mem.get("n", -1) + 1
+    every = max(1, round(args.observe_interval / args.interval))
+    targets = [(e, True) for e in eps] + ([(e, False) for e in observed] if n % every == 0 else [])
     out, rows = [], []
-    with ThreadPoolExecutor(max_workers=len(eps)) as ex:
-        futs = [(e, ex.submit(probe, e[2], e[3], args)) for e in eps]
-        for e, fut in futs:
+    if not targets:
+        return out
+    with ThreadPoolExecutor(max_workers=min(len(targets), 32)) as ex:
+        futs = [(e, own, ex.submit(probe, e[2], e[3], args)) for e, own in targets]
+        for e, own, fut in futs:
             res, h, err, ms = fut.result()
             ep = f"{e[0]}/{e[1]}"
             if res == OK and h is not None and stalled(mem["hs"], ep, h, now, args.stall_seconds):
                 res, err = FAIL, "height stalled"
             rows.append((now, ep, res, ms, h, err))
-            out.append((e, res, err))
+            if own:
+                out.append((e, res, err))
     why = monitor_problem() if any(r[2] == FAIL for r in rows) else ""
     if why:
         # our own network is down: record nothing, count no downtime, send no node alerts
@@ -542,24 +557,110 @@ def cycle(db, eps, args, mem, now):
     return out
 
 
-def run(args, eps):
+def run(args, eps, observed=()):
     db = open_db(args.db)
     mem = {"hs": {}, "fails": {}}
     while True:
         t0 = time.time()
         now = int(t0)
         flush_pending()
-        outcomes = cycle(db, eps, args, mem, now)
-        for m in make_alerts(db, eps, args, mem, now, outcomes):
-            tg(m)
+        outcomes = cycle(db, eps, args, mem, now, observed)
+        if eps:
+            for m in make_alerts(db, eps, args, mem, now, outcomes):
+                tg(m)
         if args.once:
             return
         time.sleep(max(1.0, args.interval - (time.time() - t0)))
 
 
+# ------------------------------------------------------------------ export
+def stage_of(monitored, uptime30, flagged30, days_since_flag):
+    """Listed < Verified < Reliable < Preferred (rules are documented in the README)."""
+    if monitored >= 28 and uptime30 is not None and uptime30 >= 0.999 and flagged30 == 0:
+        return "Preferred"
+    if (monitored >= 14 and uptime30 is not None and uptime30 >= 0.99
+            and (days_since_flag is None or days_since_flag >= 7)):
+        return "Reliable"
+    if monitored >= 7:
+        return "Verified"
+    return "Listed"
+
+
+def endpoint_export(db, node, name, kind, url, interval, args, now):
+    ep = f"{node}/{name}"
+    today = now - now % 86400
+    budget = allowance(args, 86400)
+    days, fail30, cov30, fail7, cov7 = [], 0, 0, 0, 0
+    monitored = flagged30 = 0
+    last_flag = None
+    for i in range(29, -1, -1):
+        d = today - i * 86400
+        fail, cov, n = day_stats(db, ep, d, d + 86400, interval)
+        full = cov >= MIN_COVER or (d == today and cov > 0)
+        flagged = cov >= MIN_COVER and fail > budget
+        if cov:
+            fail30, cov30 = fail30 + fail, cov30 + cov
+            if i < 7:
+                fail7, cov7 = fail7 + fail, cov7 + cov
+        if cov >= MIN_COVER:
+            monitored += 1
+        if flagged:
+            flagged30 += 1
+            last_flag = d
+        days.append({"day": day_str(d), "down_s": fail if cov else None, "probes": n,
+                     "monitored": full, "flagged": flagged})
+    up30 = round(1 - fail30 / cov30, 5) if cov30 else None
+    up7 = round(1 - fail7 / cov7, 5) if cov7 else None
+    row = db.execute("SELECT ts, res, ms, height, err FROM probes WHERE ep=? ORDER BY ts DESC LIMIT 1",
+                     (ep,)).fetchone()
+    last = None
+    if row:
+        ts, res, ms, h, err = row
+        fresh = now - ts <= max(3 * interval, 180)
+        state = ("up" if res == OK else "throttled" if res == THROTTLED else "down") if fresh else "stale"
+        last = {"ts": ts, "state": state, "ms": ms, "height": h, "error": err or None}
+    avg = db.execute("SELECT AVG(ms) FROM probes WHERE ep=? AND res=? AND ts>=?",
+                     (ep, OK, now - 86400)).fetchone()[0]
+    days_since = (today - last_flag) // 86400 if last_flag is not None else None
+    return {"name": name, "kind": kind, "url": url, "stage": stage_of(monitored, up30, flagged30, days_since),
+            "uptime_7d": up7, "uptime_30d": up30, "monitored_days": monitored, "flagged_days_30d": flagged30,
+            "avg_ms_24h": int(avg) if avg is not None else None, "last": last, "days": days}
+
+
+def build_export(db, groups, args, now):
+    nodes = []
+    for group, eps, interval in groups:
+        for node in dict.fromkeys(e[0] for e in eps):
+            items = [endpoint_export(db, e[0], e[1], e[2], e[3], interval, args, now) for e in eps if e[0] == node]
+            lowest = min(items, key=lambda x: STAGES.index(x["stage"]))["stage"]
+            nodes.append({"node": node, "group": group, "stage": lowest, "endpoints": items})
+    return {"schema": "api-watchtower/status-v1",
+            "generated": datetime.fromtimestamp(now, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "tool": UA, "probe": args.probe_name,
+            "method": {"target_uptime": args.threshold, "own_interval_s": args.interval,
+                       "observed_interval_s": args.observe_interval, "min_monitored_hours_per_day": MIN_COVER // 3600,
+                       "stages": list(STAGES)},
+            "nodes": nodes}
+
+
+def export(args, eps, observed):
+    db = open_db(args.db, cleanup=False)
+    data = build_export(db, [("own", eps, args.interval), ("observed", observed, args.observe_interval)],
+                        args, int(time.time()))
+    text = json.dumps(data, indent=1, ensure_ascii=False)
+    if not args.out:
+        print(text)
+        return
+    tmp = args.out + ".tmp"
+    with open(tmp, "w") as f:
+        f.write(text + "\n")
+    os.replace(tmp, args.out)  # atomic: the page never sees a half-written file
+    print(f"wrote {args.out}: {len(data['nodes'])} nodes")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("cmd", choices=["run", "report"])
+    p.add_argument("cmd", choices=["run", "report", "export"])
     p.add_argument("--db", default=os.path.expanduser("~/api_watchtower.sqlite3"))
     p.add_argument("--interval", type=int, default=30, help="seconds between probe cycles")
     p.add_argument("--threshold", type=float, default=0.995, help="daily uptime target")
@@ -567,7 +668,12 @@ def main():
     p.add_argument("--timeout", type=int, default=10)
     p.add_argument("--exclude-503", action="store_true",
                    help="treat HTTP 503 as throttled (not downtime). Default counts it as downtime (safer).")
-    p.add_argument("--endpoints", help="JSON file: [[node, name, kind, url], ...] (required)")
+    p.add_argument("--endpoints", help="JSON file: [[node, name, kind, url], ...] your OWN endpoints (alerts + budget)")
+    p.add_argument("--observe", help="JSON file, same format: OTHER operators' public endpoints (record only, no alerts)")
+    p.add_argument("--observe-interval", type=int, default=60,
+                   help="seconds between probes of observed endpoints (default 60, gentler than your own)")
+    p.add_argument("--out", help="export: write status.json here (default: print)")
+    p.add_argument("--probe-name", default="probe-1", help="export: label of this probe in status.json")
     p.add_argument("--once", action="store_true", help="run a single cycle and exit")
     p.add_argument("--day", help="report for YYYY-MM-DD (UTC)")
     p.add_argument("--month-budget-minutes", type=float, default=None,
@@ -580,11 +686,19 @@ def main():
     p.add_argument("--period-start", help="YYYY-MM-DD start of the long period (default: first day with data)")
     p.add_argument("--history", action="store_true", help="report: list every day of the month so far")
     args = p.parse_args()
-    if not args.endpoints:
-        p.error("--endpoints FILE is required (see endpoints.example.json)")
-    eps = [tuple(e) for e in json.load(open(args.endpoints))]
+    if not args.endpoints and not args.observe:
+        p.error("give --endpoints FILE (your own nodes) and/or --observe FILE (see the *.example.json files)")
+    if args.cmd == "report" and not args.endpoints:
+        p.error("report needs --endpoints FILE")
+    eps = [tuple(e) for e in json.load(open(args.endpoints))] if args.endpoints else []
+    observed = [tuple(e) for e in json.load(open(args.observe))] if args.observe else []
+    clash = {f"{e[0]}/{e[1]}" for e in eps} & {f"{e[0]}/{e[1]}" for e in observed}
+    if clash:
+        p.error(f"same node/name in both files: {sorted(clash)[:3]}")
     if args.cmd == "run":
-        run(args, eps)
+        run(args, eps, observed)
+    elif args.cmd == "export":
+        export(args, eps, observed)
     else:
         db = open_db(args.db, cleanup=False)
         if args.day:
