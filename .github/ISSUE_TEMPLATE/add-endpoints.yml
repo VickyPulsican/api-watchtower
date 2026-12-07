@@ -1,0 +1,54 @@
+name: Add, update or remove my endpoints
+description: List your public GenesisL1 endpoints in the API Watchtower status page, change them, or ask to be removed.
+title: "[endpoints] "
+labels: ["endpoints"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        API Watchtower probes every listed endpoint twice a minute (one light request each) and publishes the uptime on its status page. Listing is free. You can ask to be removed at any time.
+  - type: dropdown
+    id: action
+    attributes:
+      label: What do you want?
+      options: ["Add my endpoints", "Update my endpoints", "Remove my endpoints"]
+    validations:
+      required: true
+  - type: input
+    id: operator
+    attributes:
+      label: Operator name (shown publicly)
+      placeholder: "MyNode"
+    validations:
+      required: true
+  - type: textarea
+    id: endpoints
+    attributes:
+      label: Your public endpoints (one per line, type then URL)
+      description: "Types: evm, comet (CometBFT RPC), lcd (REST API), wss, grpc"
+      placeholder: |
+        evm https://evm.example.org
+        comet https://rpc.example.org
+        lcd https://api.example.org
+        wss wss://wss.example.org
+        grpc https://grpc.example.org
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: Contact (GitHub name or Telegram)
+    validations:
+      required: true
+  - type: input
+    id: proof
+    attributes:
+      label: Proof of control (optional but recommended)
+      description: "Put a file at https://YOUR-HOST/.well-known/api-watchtower.txt containing the line watchtower-owner=YOUR-GITHUB-NAME, then write the host here."
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Agreement
+      options:
+        - label: I run these endpoints, I agree that they are probed every 30 seconds and that the results are published.
+          required: true
