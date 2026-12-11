@@ -55,11 +55,32 @@ shows as about 5:00, give or take one interval.
 
 | Kind | Probe | Counts as up when |
 |---|---|---|
-| `evm` | `eth_blockNumber` over HTTPS | HTTP 200 and a block number |
-| `comet` | `/status` | HTTP 200 and `catching_up` is false |
-| `lcd` | `/cosmos/base/node/v1beta1/status` | HTTP 200 and a height |
+| `evm` | `eth_blockNumber`, then `eth_getBlockByNumber(latest, true)` over HTTPS | HTTP 200, a block number and a real block |
+| `comet` | `/status`, then `/block` | HTTP 200, `catching_up` is false and a block comes back |
+| `lcd` | `/cosmos/base/node/v1beta1/status`, then `/cosmos/base/tendermint/v1beta1/blocks/latest` | HTTP 200, a height and a block |
 | `wss` | WebSocket upgrade handshake | `101 Switching Protocols` |
 | `grpc` | HTTP/2 POST with `application/grpc` | HTTP/2 and status `200` or `415` |
+
+## Request tiers (v1.4)
+
+A block number alone says little about whether a node can really answer. Three tiers:
+
+| Tier | Request | How often | Counts toward the downtime budget |
+|---|---|---|---|
+| small | block height / status | every cycle (30 s) | yes |
+| middle | a whole latest block (`eth_getBlockByNumber(latest, true)`, `/block`, ...) | every cycle, right after the small one | yes: both must pass for the endpoint to be up |
+| heavy | `eth_call` that burns about `--heavy-gas` of EVM compute (default 25M) | every `--heavy-interval` (300 s), EVM endpoints only | no: shown separately as "heavy request" |
+
+- The heavy call needs no deployed contract: it sends a tiny counting loop as init code (26 gas per turn), so it
+  works on any EVM node and returns nothing. Change the size with `--heavy-gas` (for example 50000000).
+- If a node's `eth_call` gas cap or timeout is **lower** than `--heavy-gas`, it answers with a limit error. That
+  is shown as **capped** and is not counted as a failure (the operator chose that limit). Any other error is a failure.
+- `--heavy own` (default) runs the heavy request against your own endpoints only. `--heavy all` also runs it
+  against observed endpoints, which is real load on other operators' nodes: use it only with their consent.
+  `--heavy off` disables it.
+- Heavy results are stored under the key `node/name#heavy` and exported as `heavy` on each EVM endpoint.
+- Changed in v1.4: the middle request also has to pass, so uptime numbers recorded before v1.4 are not
+  directly comparable.
 
 ## Rules that keep the numbers honest
 
@@ -195,7 +216,7 @@ Alerts and budgets are grouped by `node`. After editing the file run
 Besides your own nodes, the tool can watch **other operators' public endpoints** (for example the ones listed on Chainlist for chain 29) and publish what it measured.
 
 - `--observe observed.json` lists the other endpoints (same format as `--endpoints`, see `observed.example.json`). `--observe-url URL` reads the same kind of list from a public URL and re-reads it every 10 minutes, so a new operator needs no restart. This repository's own public list is `listed-endpoints.json`. Listed hosts must resolve to public addresses (loopback and private addresses are refused), and if the URL cannot be fetched the last good copy is used.
-- They are probed every 30 s by default (`--observe-interval`), the same 2 probes per minute as your own nodes, with one light request each (`eth_blockNumber`, `/status`, ...).
+- They are probed every 30 s by default (`--observe-interval`), the same 2 probes per minute as your own nodes, with the same small and middle request as your own nodes (see request tiers below).
 - Observed endpoints are **record only**: no Telegram alerts, no budget messages. Alerts stay for your own nodes.
 - `export` turns the recorded data into `status.json`; the pages in `web/` show it: **Summary** (`index.html`, the budget table) and **Endpoints** (`endpoints.html`, 30-day bars, stage badge, age of the last probe).
 

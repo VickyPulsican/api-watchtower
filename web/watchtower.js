@@ -76,7 +76,18 @@ WT.renderEndpoints = function () {
         b.style.height = (d.down_s == null ? 30 : Math.max(25, 100 - Math.min(100, d.down_s / 8.64))) + "%";
         b.title = d.day + (d.down_s == null ? " no data" : " down " + d.down_s + " s"); days.appendChild(b);
       });
-      r.appendChild(days); box.appendChild(r);
+      r.appendChild(days);
+      if (e.heavy) {
+        var hv = e.heavy, hl = hv.last.state, hc = hl == "ok" ? "up" : hl == "fail" ? "down" : "throttled";
+        var hr = el("div", "hv");
+        hr.appendChild(el("span", "mut", "heavy request: "));
+        hr.appendChild(el("span", hc, hl == "capped" ? "capped (node limit below the test)" : hl));
+        hr.appendChild(el("span", "mut", " · " + ago(hv.last.ts) + (hv.last.ms != null ? " · " + hv.last.ms + " ms" : "") +
+          " · 7d " + pct(hv.uptime_7d) + " of " + (hv.runs_7d - hv.capped_7d) + " runs" + (hv.capped_7d ? ", " + hv.capped_7d + " capped" : "") +
+          (hv.last.error && hl == "fail" ? " · " + hv.last.error : "")));
+        r.appendChild(hv.last ? hr : el("span"));
+      }
+      box.appendChild(r);
     });
     list.appendChild(box);
   });

@@ -24,6 +24,11 @@ format as --endpoints; the URL is re-read every 10 minutes, so adding an operato
 They are probed (default every 30 s) and RECORDED only: no Telegram alerts, no budget messages.
 `export` turns everything recorded into status.json for the pages in web/.
 
+Request tiers (v1.4): every 30 s cycle sends a SMALL request (block height / status) plus a MIDDLE one (a full
+block, so the node must return real data, not only a number); both must pass for the endpoint to count as up.
+A HEAVY request (an eth_call that burns --heavy-gas of EVM compute, default 25M) runs every --heavy-interval
+(default 300 s) on EVM endpoints, is recorded and shown separately, and does not count toward the downtime budget.
+
 Telegram (optional, otherwise alerts print to stdout):
     export GL1_TG_TOKEN=...   GL1_TG_CHAT=...
 """
@@ -47,11 +52,13 @@ from datetime import datetime, timezone
 FAIL, OK, THROTTLED = 0, 1, 2
 LEVELS = (25, 50, 75, 90, 100)  # % of daily budget used that trigger an alert
 MONTH_LEVELS = (50, 75, 90, 100)  # % of the monthly allowance used that trigger an alert
-UA = "api-watchtower/1.3"
+UA = "api-watchtower/1.4"
 RETENTION_DAYS = 130  # enough for a 3-month period plus margin
 PERIOD_LEVELS = (25, 50, 75, 90, 100)  # % of the period allowance that trigger an alert
 MIN_COVER = 20 * 3600  # a day only counts (as good or flagged) when we monitored at least 20 h of it
 STAGES = ("Listed", "Verified", "Reliable", "Preferred")
+HEAVY = "#heavy"  # suffix of the probe key that stores the heavy-tier results of an endpoint
+CAP_HINTS = ("exceeds allowance", "gas cap", "out of gas", "exceeds block gas limit", "gas limit")
 
 
 # ------------------------------------------------------------------ probes
@@ -130,7 +137,68 @@ def _probe(kind, url, args):
         h = int(si["latest_block_height"])
     else:
         h = int(j["height"])
-    return OK, h, ""
+    res, err = _middle(kind, url, args)
+    return (res, h if res == OK else None, err)
+
+
+def _middle(kind, url, args):
+    """MIDDLE tier: ask for a whole latest block. A node that only answers the height but cannot
+    return real block data is not counted as up."""
+    if kind == "evm":
+        code, data = http("POST", url,
+                          b'{"jsonrpc":"2.0","method":"eth_getBlockByNumber","params":["latest",true],"id":2}',
+                          {"Content-Type": "application/json"}, args.timeout)
+    elif kind == "comet":
+        code, data = http("GET", url + "/block", timeout=args.timeout)
+    else:
+        code, data = http("GET", url + "/cosmos/base/tendermint/v1beta1/blocks/latest", timeout=args.timeout)
+    if code == 429 or (code == 503 and args.exclude_503):
+        return THROTTLED, f"middle: HTTP {code}"
+    if code != 200:
+        return FAIL, f"middle: HTTP {code}"
+    j = json.loads(data)
+    if kind == "evm":
+        blk = j.get("result")
+        ok = isinstance(blk, dict) and blk.get("hash") and blk.get("number")
+    elif kind == "comet":
+        ok = ((j.get("result") or {}).get("block") or {}).get("header", {}).get("height")
+    else:
+        ok = (j.get("block") or {}).get("header", {}).get("height")
+    return (OK, "") if ok else (FAIL, "middle: no block in answer")
+
+
+def heavy_code(gas):
+    """EVM init code that counts down from N and returns: about `gas` units of pure compute, no contract
+    and no state needed, so the same call works on any EVM node. One loop turn costs 26 gas."""
+    n = max(1, (gas - 120_000) // 26)
+    return "0x63" + f"{n:08x}" + "5b600190038060055760006000f3"
+
+
+def heavy_probe(url, args):
+    """HEAVY tier: eth_call that really runs ~heavy_gas of compute. A node whose gas cap or timeout is
+    lower than that answers with a limit error: recorded as THROTTLED ("capped"), not as downtime."""
+    t = time.monotonic()
+    try:
+        body = json.dumps({"jsonrpc": "2.0", "method": "eth_call", "id": 3, "params": [
+            {"data": heavy_code(args.heavy_gas), "gas": hex(args.heavy_gas)}, "latest"]}).encode()
+        code, data = http("POST", url, body, {"Content-Type": "application/json"}, max(args.timeout, 20))
+        if code == 429 or (code == 503 and args.exclude_503):
+            res, err = THROTTLED, f"HTTP {code}"
+        elif code != 200:
+            res, err = FAIL, f"HTTP {code}"
+        else:
+            j = json.loads(data)
+            if "error" in j:
+                msg = str((j["error"] or {}).get("message", j["error"]))[:100]
+                res = THROTTLED if any(c in msg.lower() for c in CAP_HINTS) else FAIL
+                err = ("capped: " if res == THROTTLED else "") + msg
+            elif isinstance(j.get("result"), str):
+                res, err = OK, ""
+            else:
+                res, err = FAIL, "no result"
+    except Exception as e:
+        res, err = FAIL, f"{type(e).__name__}: {e}"[:120]
+    return res, int((time.monotonic() - t) * 1000), err
 
 
 def _try(kind, url, args):
@@ -556,7 +624,28 @@ def cycle(db, eps, args, mem, now, observed=()):
     # write only after all probes finished, so the DB lock is held for milliseconds, not seconds
     db.executemany("INSERT INTO probes VALUES(?,?,?,?,?,?)", rows)
     db.commit()
+    heavy_pass(db, eps, observed, args, n, now)
     return out
+
+
+def heavy_pass(db, eps, observed, args, n, now):
+    """HEAVY tier, every --heavy-interval, EVM endpoints only. Own endpoints by default; other operators'
+    endpoints only with --heavy all (a heavy call is real load on someone else's node)."""
+    if args.heavy == "off" or n % max(1, round(args.heavy_interval / args.interval)) != 0:
+        return
+    targets = [e for e in list(eps) + (list(observed) if args.heavy == "all" else []) if e[2] == "evm"]
+    if not targets:
+        return
+    with ThreadPoolExecutor(max_workers=min(len(targets), 8)) as ex:
+        futs = [(e, ex.submit(heavy_probe, e[3], args)) for e in targets]
+        rows = []
+        for e, fut in futs:
+            res, ms, err = fut.result()
+            rows.append((now, f"{e[0]}/{e[1]}{HEAVY}", res, ms, None, err))
+    if any(r[2] == FAIL for r in rows) and monitor_problem():
+        return  # our own network is down: not the nodes' fault
+    db.executemany("INSERT INTO probes VALUES(?,?,?,?,?,?)", rows)
+    db.commit()
 
 
 # ---------------------------------------------------------- observed list
@@ -658,6 +747,22 @@ def stage_of(monitored, uptime30, flagged30, days_since_flag):
     return "Listed"
 
 
+def heavy_export(db, key, interval, now):
+    """Heavy-tier summary of one EVM endpoint (None when it was never run): last result and 7-day pass rate.
+    Capped answers (node limit lower than --heavy-gas) are counted apart, they are not failures."""
+    n, ok, capped = db.execute("SELECT COUNT(*), COALESCE(SUM(res=?),0), COALESCE(SUM(res=?),0) FROM probes "
+                               "WHERE ep=? AND ts>=?", (OK, THROTTLED, key, now - 7 * 86400)).fetchone()
+    row = db.execute("SELECT ts, res, ms, err FROM probes WHERE ep=? ORDER BY ts DESC LIMIT 1", (key,)).fetchone()
+    if not row:
+        return None
+    ts, res, ms, err = row
+    state = "ok" if res == OK else "capped" if res == THROTTLED else "fail"
+    judged = n - capped
+    return {"last": {"ts": ts, "state": state, "ms": ms, "error": err or None},
+            "runs_7d": n, "capped_7d": capped,
+            "uptime_7d": round(ok / judged, 5) if judged else None}
+
+
 def endpoint_export(db, node, name, kind, url, interval, args, now, lo):
     """One endpoint: 30-day bars, stage, and the raw per-day (down s, covered s) table."""
     ep = f"{node}/{name}"
@@ -696,10 +801,13 @@ def endpoint_export(db, node, name, kind, url, interval, args, now, lo):
     avg = db.execute("SELECT AVG(ms) FROM probes WHERE ep=? AND res=? AND ts>=?",
                      (ep, OK, now - 86400)).fetchone()[0]
     days_since = (today - last_flag) // 86400 if last_flag is not None else None
+    heavy = heavy_export(db, ep + HEAVY, interval, now) if kind == "evm" else None
     item = {"name": name, "kind": kind, "url": url,
             "stage": stage_of(monitored, up30, flagged30, days_since),
             "uptime_7d": up7, "uptime_30d": up30, "monitored_days": monitored, "flagged_days_30d": flagged30,
             "avg_ms_24h": int(avg) if avg is not None else None, "last": last, "days": days}
+    if heavy:
+        item["heavy"] = heavy
     return item, {d: (v[0], v[1]) for d, v in daily.items()}
 
 
@@ -766,6 +874,9 @@ def build_export(db, groups, args, now):
             "method": {"target_uptime": args.threshold, "own_interval_s": args.interval,
                        "observed_interval_s": args.observe_interval, "min_monitored_hours_per_day": MIN_COVER // 3600,
                        "daily_budget_s": allowance(args, 86400), "stages": list(STAGES),
+                       "tiers": {"small": "block height or status", "middle": "a whole latest block",
+                                 "heavy": "eth_call of about %d gas, every %d s, EVM only, not in the budget"
+                                          % (args.heavy_gas, args.heavy_interval)},
                        "windows": {k: [day_str(v[0]), day_str(v[1] - 86400)] for k, v in wins.items()}},
             "nodes": nodes}
 
@@ -803,6 +914,12 @@ def main():
     p.add_argument("--allow-private-hosts", action="store_true", help=argparse.SUPPRESS)
     p.add_argument("--observe-interval", type=int, default=30,
                    help="seconds between probes of observed endpoints (default 30, same as your own)")
+    p.add_argument("--heavy", choices=["own", "all", "off"], default="own",
+                   help="heavy tier (eth_call burning --heavy-gas): own endpoints (default), all (also observed, "
+                        "real load on other operators' nodes) or off")
+    p.add_argument("--heavy-interval", type=int, default=300, help="seconds between heavy requests (default 300)")
+    p.add_argument("--heavy-gas", type=int, default=25_000_000,
+                   help="gas the heavy eth_call burns (default 25M, the usual node cap; use 50M if your nodes allow it)")
     p.add_argument("--out", help="export: write status.json here (default: print)")
     p.add_argument("--probe-name", default="probe-1", help="export: label of this probe in status.json")
     p.add_argument("--once", action="store_true", help="run a single cycle and exit")

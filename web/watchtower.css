@@ -13,6 +13,7 @@ button.on{border-color:var(--fg);font-weight:600}
 .Preferred{color:var(--ok);border-color:var(--ok)}.Reliable{color:var(--ok)}.Verified{color:var(--warn)}.Listed{color:var(--mut)}
 .ep{display:grid;grid-template-columns:90px 120px 90px 90px 110px 1fr;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
 .up,.within{color:var(--ok)}.down,.exceeded{color:var(--bad)}.stale,.throttled,.unknown{color:var(--warn)}.nodata{color:var(--mut)}
+.hv{grid-column:1/-1;font-size:12px}
 .days{display:flex;gap:2px;height:18px;align-items:flex-end}
 .d{flex:1;min-width:3px;border-radius:1px;background:var(--ok)}.d.f{background:var(--bad)}.d.n{background:var(--line)}
 table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 14px}
